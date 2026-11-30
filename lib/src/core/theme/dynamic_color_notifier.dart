@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dynamic_color_ffi/dynamic_color_ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ final dynamicColorNotifierProvider =
 class DynamicColorNotifier extends Notifier<DynamicSchemeFactory?>
     with InitializableNotifier {
   final plugin = DynamicColorFfi();
+
   @override
   DynamicSchemeFactory? build() {
     initOnBuild();
@@ -20,6 +23,9 @@ class DynamicColorNotifier extends Notifier<DynamicSchemeFactory?>
   @override
   Future<void> performInit() async {
     try {
+      final isSupported = ref.read(isDynamicColorSupportedProvider);
+      if (!isSupported) return;
+
       final palettes = plugin.getTonalPalettes();
       if (palettes == null) return;
 
@@ -32,6 +38,7 @@ class DynamicColorNotifier extends Notifier<DynamicSchemeFactory?>
   }
 }
 
-final isDynamicColorSupportedProvider = Provider<bool>(
-  (ref) => ref.watch(dynamicColorNotifierProvider.select((c) => c != null)),
-);
+final isDynamicColorSupportedProvider = Provider<bool>((ref) {
+  if (Platform.isAndroid) return DynamicColorFfi().isDynamicColorAvailable();
+  return false;
+});

@@ -285,8 +285,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: e8052471d175a225c198fff9acc8f80621649978
-      resolved-ref: e8052471d175a225c198fff9acc8f80621649978
+      ref: bc0e54866ee49413041a764e7da9ca5a8f120a88
+      resolved-ref: bc0e54866ee49413041a764e7da9ca5a8f120a88
       url: "https://github.com/TesteurManiak/dynamic_color_ffi/"
     source: git
     version: "0.1.0"

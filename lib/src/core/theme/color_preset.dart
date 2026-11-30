@@ -30,6 +30,8 @@ enum ColorPreset(final Color? color, final LocalizedString label) {
     return ColorPreset.values[index];
   }
 
+  static const fallback = ColorPreset.yellow;
+
   static String _dynamic(AppLocalizations strings) =>
       strings.settings_theme_color_dynamic;
 

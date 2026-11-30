@@ -20,7 +20,7 @@ dependencies:
   dynamic_color_ffi:
     git:
       url: https://github.com/TesteurManiak/dynamic_color_ffi/
-      ref: e8052471d175a225c198fff9acc8f80621649978
+      ref: bc0e54866ee49413041a764e7da9ca5a8f120a88
   expressive_loading_indicator:
     path: packages/expressive_loading_indicator
   expressive_shapes:

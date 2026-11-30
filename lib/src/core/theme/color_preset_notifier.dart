@@ -2,7 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/src/core/mixins/initializable_notifier.dart';
 import 'package:fresh_list/src/core/shared_prefs/shared_prefs.dart';
 import 'package:fresh_list/src/core/theme/color_preset.dart';
+import 'package:fresh_list/src/core/theme/dynamic_color_notifier.dart';
 import 'package:material_ui/material_ui.dart';
+
+final defaultPresetProvider = Provider<ColorPreset>((ref) {
+  final isDynamicColorSupported = ref.read(isDynamicColorSupportedProvider);
+  if (isDynamicColorSupported) return .dynamic;
+  return ColorPreset.fallback;
+});
 
 final colorPresetNotifierProvider =
     NotifierProvider<ColorPresetNotifier, ColorPreset>(ColorPresetNotifier.new);
@@ -14,19 +21,18 @@ final colorSeedProvider = Provider<Color?>(
 class ColorPresetNotifier extends Notifier<ColorPreset>
     with InitializableNotifier {
   static const colorSchemeIndexKey = SharedPrefsKey.colorPreset;
-  static const defaultPreset = ColorPreset.dynamic;
 
   @override
   ColorPreset build() {
     initOnBuild();
-    return defaultPreset;
+    return ref.read(defaultPresetProvider);
   }
 
   @override
   Future<void> performInit() async {
     final prefs = await ref.read(sharedPreferencesProvider.future);
     final index = prefs.getInt(colorSchemeIndexKey.key);
-    state = .fromIndex(index ?? defaultPreset.index);
+    state = .fromIndex(index ?? ref.read(defaultPresetProvider).index);
   }
 
   Future<void> setPreset(ColorPreset preset) async {
@@ -40,6 +46,6 @@ class ColorPresetNotifier extends Notifier<ColorPreset>
   Future<void> reset() async {
     final prefs = await ref.read(sharedPreferencesProvider.future);
     await prefs.remove(colorSchemeIndexKey.key);
-    state = defaultPreset;
+    state = ref.read(defaultPresetProvider);
   }
 }
