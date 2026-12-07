@@ -14,5 +14,5 @@ dependencies:
   expressive_shapes:
   flutter:
     sdk: flutter
-  material_ui:
+  material_ui: ^1.12.0
   motor:
