@@ -17,7 +17,10 @@ class GroceryListNotifier extends StreamNotifier<IList<Grocery>> {
   @override
   Stream<IList<Grocery>> build() {
     final activeListId = ref.watch(activeListIdNotifierProvider);
-    return ref.watch(homeLocalDatasourceProvider).watchGroceries(activeListId);
+    return ref
+        .watch(homeLocalDatasourceProvider)
+        .watchGroceries(activeListId)
+        .map((e) => e.lock);
   }
 
   Future<void> createGrocery(Grocery grocery) async {
@@ -142,5 +145,8 @@ class GroceryListNotifier extends StreamNotifier<IList<Grocery>> {
 final watchRecentSearchesProvider = StreamProvider.autoDispose
     .family<IList<RecentSearch>, String>((ref, query) {
       if (query.isEmpty) return Stream.value(const IListConst([]));
-      return ref.watch(homeLocalDatasourceProvider).watchRecentSearches(query);
+      return ref
+          .watch(homeLocalDatasourceProvider)
+          .watchRecentSearches(query)
+          .map((e) => e.lock);
     });

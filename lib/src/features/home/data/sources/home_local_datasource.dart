@@ -1,6 +1,5 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/src/core/clock.dart';
 import 'package:fresh_list/src/core/database/database.dart';
@@ -33,7 +32,7 @@ class const HomeLocalDataSource({
         .map((l) => l?.toEntity());
   }
 
-  Stream<IList<GroceryListSummary>> watchShoppingLists() {
+  Stream<List<GroceryListSummary>> watchShoppingLists() {
     final itemCount = db.groceriesTable.id.count();
     final query =
         db.select(db.shoppingListsTable).join([
@@ -55,8 +54,7 @@ class const HomeLocalDataSource({
             itemCount: row.read(itemCount) ?? 0,
           ),
         )
-        .watch()
-        .map(IList.new);
+        .watch();
   }
 
   Future<GroceryListId> createShoppingList(String name) async {
@@ -92,21 +90,21 @@ class const HomeLocalDataSource({
     return row == null ? null : GroceryListId(row.id);
   }
 
-  Stream<IList<Grocery>> watchGroceries(GroceryListId listId) {
+  Stream<List<Grocery>> watchGroceries(GroceryListId listId) {
     return (db.select(db.groceriesTable)
           ..where((g) => g.listId.equals(listId) & g.deletedAt.isNull())
           ..orderBy([(t) => OrderingTerm(expression: t.order)]))
-        .watch()
-        .map((g) => g.map((e) => e.toEntity()).toIList());
+        .map((row) => row.toEntity())
+        .watch();
   }
 
-  Stream<IList<RecentSearch>> watchRecentSearches(String value) {
+  Stream<List<RecentSearch>> watchRecentSearches(String value) {
     return (db.select(db.recentSearchesTable)
           ..where((a) => a.query.like('$value%'))
           ..orderBy([(t) => OrderingTerm(expression: t.timestamp, mode: .desc)])
           ..limit(kMaxRecentSearches))
-        .watch()
-        .map((searches) => searches.map((e) => e.toEntity()).toIList());
+        .map((row) => row.toEntity())
+        .watch();
   }
 
   Future<int> updateGrocery(Grocery grocery) =>

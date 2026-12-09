@@ -12,8 +12,10 @@ final shoppingListsNotifierProvider =
 
 class ShoppingListsNotifier extends StreamNotifier<IList<GroceryListSummary>> {
   @override
-  Stream<IList<GroceryListSummary>> build() =>
-      ref.watch(homeLocalDatasourceProvider).watchShoppingLists();
+  Stream<IList<GroceryListSummary>> build() => ref
+      .watch(homeLocalDatasourceProvider)
+      .watchShoppingLists()
+      .map((e) => e.lock);
 
   Future<GroceryListId?> createList(String name) async {
     final trimmed = name.trim();
