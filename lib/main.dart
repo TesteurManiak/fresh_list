@@ -17,9 +17,12 @@ import 'package:fresh_list/src/core/widgets/error_page.dart';
 import 'package:fresh_list/src/core/widgets/launch_failure_app.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:marionette_flutter/marionette_flutter.dart';
 
 Future<void> main({List<Override> overrides = const []}) async {
-  final binding = WidgetsFlutterBinding.ensureInitialized();
+  final binding = kDebugMode
+      ? MarionetteBinding.ensureInitialized()
+      : WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: binding);
 
   GoRouter.optionURLReflectsImperativeAPIs = true;
