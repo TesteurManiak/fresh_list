@@ -72,29 +72,14 @@ class const HomeLocalDataSource({
         .insertOnConflictUpdate(ShoppingListsTableData(id: id, name: name));
   }
 
-  /// Atomically verifies at least one other list remains, deletes all groceries
-  /// belonging to [id] and the list itself, and returns a fallback list ID.
-  ///
-  /// Returns `null` if [id] does not exist or is the last remaining list.
-  Future<GroceryListId?> deleteShoppingList(GroceryListId id) {
-    return db.transaction(() async {
-      final rows = await (db.select(
-        db.shoppingListsTable,
-      )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
-      final index = rows.indexWhere((row) => row.id == id);
-      if (rows.length <= 1 || index == -1) return null;
-
-      final fallbackIndex = index > 0 ? index - 1 : 1;
-      final fallbackId = GroceryListId(rows[fallbackIndex].id);
-
+  Future<void> deleteShoppingList(GroceryListId id) async {
+    await db.transaction(() async {
       await (db.delete(
         db.groceriesTable,
       )..where((g) => g.listId.equals(id))).go();
       await (db.delete(
         db.shoppingListsTable,
       )..where((l) => l.id.equals(id))).go();
-
-      return fallbackId;
     });
   }
 

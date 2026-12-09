@@ -27,34 +27,21 @@ class ShoppingListsNotifier extends StreamNotifier<IList<GroceryListSummary>> {
   }
 
   Future<bool> deleteList(GroceryListId id) async {
-    final previous = state.value;
-    final didOptimisticallyRemove = previous != null && previous.length > 1;
-    if (didOptimisticallyRemove) {
-      state = AsyncData(previous.removeWhere((s) => s.list.id == id));
+    final lists = await ref
+        .read(homeLocalDatasourceProvider)
+        .watchShoppingLists()
+        .first;
+    if (lists.length <= 1) return false;
+
+    final activeId = ref.read(activeListIdNotifierProvider);
+    if (id == activeId) {
+      final index = lists.indexWhere((s) => s.list.id == id);
+      final fallbackIndex = index > 0 ? index - 1 : 1;
+      final fallbackId = lists[fallbackIndex].list.id;
+      await ref.read(activeListIdNotifierProvider.notifier).select(fallbackId);
     }
 
-    try {
-      final fallbackId = await ref
-          .read(homeLocalDatasourceProvider)
-          .deleteShoppingList(id);
-      if (fallbackId == null) {
-        if (didOptimisticallyRemove && ref.mounted) {
-          state = AsyncData(previous);
-        }
-        return false;
-      }
-
-      if (ref.mounted && id == ref.read(activeListIdNotifierProvider)) {
-        await ref
-            .read(activeListIdNotifierProvider.notifier)
-            .select(fallbackId);
-      }
-      return true;
-    } catch (_) {
-      if (didOptimisticallyRemove && ref.mounted) {
-        state = AsyncData(previous);
-      }
-      rethrow;
-    }
+    await ref.read(homeLocalDatasourceProvider).deleteShoppingList(id);
+    return true;
   }
 }
