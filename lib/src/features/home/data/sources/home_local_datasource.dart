@@ -8,8 +8,11 @@ import 'package:fresh_list/src/core/database/groceries_table.dart';
 import 'package:fresh_list/src/core/database/groceries_table.drift.dart';
 import 'package:fresh_list/src/core/database/recent_searches_table.dart';
 import 'package:fresh_list/src/core/database/recent_searches_table.drift.dart';
+import 'package:fresh_list/src/core/database/shopping_lists_table.dart';
+import 'package:fresh_list/src/core/database/shopping_lists_table.drift.dart';
 import 'package:fresh_list/src/core/extensions/date_time_extensions.dart';
 import 'package:fresh_list/src/core/models/grocery.dart';
+import 'package:fresh_list/src/core/models/grocery_list.dart';
 import 'package:fresh_list/src/core/models/recent_search.dart';
 
 const kMaxRecentSearches = 2;
@@ -24,6 +27,18 @@ class const HomeLocalDataSource({
   required final AppDatabase db,
   required final Clock clock,
 }) {
+  Stream<GroceryList?> watchShoppingList(GroceryListId id) {
+    return (db.select(db.shoppingListsTable)..where((l) => l.id.equals(id)))
+        .watchSingleOrNull()
+        .map((l) => l?.toEntity());
+  }
+
+  Future<void> renameShoppingList(GroceryListId id, String name) async {
+    await db
+        .into(db.shoppingListsTable)
+        .insertOnConflictUpdate(ShoppingListsTableData(id: id, name: name));
+  }
+
   Stream<IList<Grocery>> watchGroceries() {
     return (db.select(db.groceriesTable)
           ..where((g) => g.deletedAt.isNull())
