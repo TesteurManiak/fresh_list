@@ -40,6 +40,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copied => 'Copied to clipboard';
 
   @override
+  String get create => 'Create';
+
+  @override
   String get dismiss => 'Dismiss';
 
   @override
@@ -65,6 +68,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language_fr => 'French';
+
+  @override
+  String get list_name_hint => 'List name';
+
+  @override
+  String get lists_title => 'Your lists';
 
   @override
   String get mark_as_bought => 'Mark as bought';
@@ -156,6 +165,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nearby_transfer_unavailable =>
       'List transfer is not available yet.';
+
+  @override
+  String get new_list => 'New list';
 
   @override
   String no_mail_app(String email) {
@@ -257,6 +269,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get support_email_subject => 'Something wrong with FreshList';
+
+  @override
+  String get switch_list_tooltip => 'Switch list';
 
   @override
   String get theme_mode_dark => 'Dark';

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 class SheetTile extends StatelessWidget {
   const new({
     required this.title,
+    this.subtitle,
     this.leading,
     this.selected = false,
     this.borderRadius = .zero,
@@ -12,6 +13,7 @@ class SheetTile extends StatelessWidget {
   });
 
   final String title;
+  final String? subtitle;
   final Widget? leading;
   final bool selected;
   final BorderRadius borderRadius;
@@ -35,35 +37,71 @@ class SheetTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
+    final fgColor = selected ? cs.onSecondaryContainer : cs.onSurface;
+    final subtitleColor = selected
+        ? cs.onSecondaryContainer.withValues(alpha: 0.8)
+        : cs.onSurfaceVariant;
 
-    return Material(
-      color: selected ? cs.secondaryContainer : cs.surfaceContainerHighest,
-      shape: RoundedRectangleBorder(borderRadius: borderRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: borderRadius,
-        child: Padding(
-          padding: const .symmetric(horizontal: 20, vertical: 16),
-          child: Row(
-            spacing: 12,
-            children: [
-              ?leading,
-              Expanded(
-                child: Text(
-                  title,
-                  style: GoogleFonts.googleSans(
-                    textStyle: textTheme.titleMedium,
-                    fontWeight: selected ? .w700 : .w500,
-                    color: selected ? cs.onSecondaryContainer : cs.onSurface,
+    final titleWidget = Text(
+      title,
+      style: GoogleFonts.googleSans(
+        textStyle: textTheme.titleMedium,
+        fontWeight: selected ? .w700 : .w500,
+        color: fgColor,
+      ),
+      maxLines: 1,
+      overflow: .ellipsis,
+    );
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      decoration: ShapeDecoration(
+        color: selected ? cs.secondaryContainer : cs.surfaceContainerHighest,
+        shape: RoundedRectangleBorder(borderRadius: borderRadius),
+      ),
+      clipBehavior: .antiAlias,
+      child: Material(
+        type: .transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: borderRadius,
+          child: Padding(
+            padding: .symmetric(
+              horizontal: 20,
+              vertical: subtitle != null ? 12 : 16,
+            ),
+            child: Row(
+              spacing: 12,
+              children: [
+                ?leading,
+                Expanded(
+                  child: switch (subtitle) {
+                    final s? => Column(
+                      crossAxisAlignment: .start,
+                      mainAxisSize: .min,
+                      spacing: 2,
+                      children: [
+                        titleWidget,
+                        Text(
+                          s,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: subtitleColor,
+                            fontFeatures: const [.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    null => titleWidget,
+                  },
+                ),
+                if (selected)
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: cs.onSecondaryContainer,
                   ),
-                ),
-              ),
-              if (selected)
-                Icon(
-                  Icons.check_circle_rounded,
-                  color: cs.onSecondaryContainer,
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

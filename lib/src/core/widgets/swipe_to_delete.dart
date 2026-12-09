@@ -1,0 +1,154 @@
+import 'package:flutter/services.dart';
+import 'package:fresh_list/gen/assets.gen.dart';
+import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Wraps [child] in an end-to-start [Dismissible] with haptic threshold
+/// feedback and an expressive pill-shaped red swipe background.
+class SwipeToDelete extends StatefulWidget {
+  const new({
+    required this.dismissKey,
+    required this.onDismissed,
+    required this.child,
+    this.enabled = true,
+    this.dismissThreshold = 0.4,
+    this.backgroundColor,
+    super.key,
+  });
+
+  final Key dismissKey;
+  final VoidCallback onDismissed;
+  final Widget child;
+  final bool enabled;
+  final double dismissThreshold;
+  final Color? backgroundColor;
+
+  @override
+  State<SwipeToDelete> createState() => _SwipeToDeleteState();
+}
+
+class _SwipeToDeleteState extends State<SwipeToDelete> {
+  double _dragProgress = 0;
+  bool _hasTriggeredHaptic = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+
+    final isThresholdReached = _dragProgress >= widget.dismissThreshold;
+
+    return Dismissible(
+      key: widget.dismissKey,
+      direction: .endToStart,
+      dismissThresholds: {.endToStart: widget.dismissThreshold},
+      onUpdate: (details) {
+        setState(() => _dragProgress = details.progress);
+
+        if (details.progress >= widget.dismissThreshold &&
+            !_hasTriggeredHaptic) {
+          HapticFeedback.lightImpact();
+          _hasTriggeredHaptic = true;
+        } else if (details.progress < widget.dismissThreshold &&
+            _hasTriggeredHaptic) {
+          _hasTriggeredHaptic = false;
+        }
+      },
+      onDismissed: (_) => widget.onDismissed(),
+      background: _SwipeToDeleteBackground(
+        isThresholdReached: isThresholdReached,
+        dragProgress: _dragProgress,
+        backgroundColor: widget.backgroundColor,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+class _SwipeToDeleteBackground extends StatelessWidget {
+  const new({
+    required this.isThresholdReached,
+    required this.dragProgress,
+    this.backgroundColor,
+  });
+
+  final bool isThresholdReached;
+  final double dragProgress;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = ColorScheme.of(context);
+
+    return Container(
+      alignment: .centerRight,
+      color: backgroundColor ?? Colors.transparent,
+      child: FractionallySizedBox(
+        widthFactor: dragProgress.clamp(0.0, 1.0),
+        heightFactor: 1,
+        alignment: .centerRight,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: cs.error,
+              shape: const StadiumBorder(),
+            ),
+            child: Center(
+              child: _DeleteIcon(isThresholdReached: isThresholdReached),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DeleteIcon extends StatefulWidget {
+  const new({required this.isThresholdReached});
+
+  final bool isThresholdReached;
+
+  @override
+  State<_DeleteIcon> createState() => _DeleteIconState();
+}
+
+class _DeleteIconState extends State<_DeleteIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _DeleteIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isThresholdReached) controller.forward();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = ColorScheme.of(context);
+
+    return AppAssets.lottieTrash.lottie(
+      height: 28,
+      controller: controller,
+      delegates: LottieDelegates(
+        values: [
+          ValueDelegate.color(['**'], value: cs.onError),
+        ],
+      ),
+    );
+  }
+}

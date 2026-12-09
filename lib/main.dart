@@ -15,6 +15,7 @@ import 'package:fresh_list/src/core/theme/dynamic_color_notifier.dart';
 import 'package:fresh_list/src/core/theme/theme_notifier.dart';
 import 'package:fresh_list/src/core/widgets/error_page.dart';
 import 'package:fresh_list/src/core/widgets/launch_failure_app.dart';
+import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
@@ -36,6 +37,7 @@ Future<void> main({List<Override> overrides = const []}) async {
       container.read(themeNotifierProvider.notifier).init(),
       container.read(dynamicColorNotifierProvider.notifier).init(),
       container.read(colorPresetNotifierProvider.notifier).init(),
+      container.read(activeListIdNotifierProvider.notifier).init(),
     ]);
 
     runApp(UncontrolledProviderScope(container: container, child: const App()));

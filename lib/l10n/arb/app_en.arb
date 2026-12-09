@@ -9,6 +9,7 @@
     "close": "Close",
     "coming_soon": "Coming soon — stay tuned!",
     "copied": "Copied to clipboard",
+    "create": "Create",
     "dismiss": "Dismiss",
     "edit_grocery": "Edit",
     "empty_grocery_list": "Your grocery list is empty.\nAdd items by clicking the \"+\" button.",
@@ -24,6 +25,8 @@
     },
     "language_en": "English",
     "language_fr": "French",
+    "list_name_hint": "List name",
+    "lists_title": "Your lists",
     "mark_as_bought": "Mark as bought",
     "nearby_add": "Add",
     "nearby_connect": "Connect",
@@ -86,6 +89,7 @@
     "nearby_send_list": "Send list",
     "nearby_share_grocery_list": "Share Grocery List",
     "nearby_transfer_unavailable": "List transfer is not available yet.",
+    "new_list": "New list",
     "no_mail_app": "No mail app. Write to {email}",
     "@no_mail_app": {
         "placeholders": {
@@ -126,6 +130,7 @@
     "settings_theme_title": "Theme",
     "settings_title": "Settings",
     "support_email_subject": "Something wrong with FreshList",
+    "switch_list_tooltip": "Switch list",
     "theme_mode_dark": "Dark",
     "theme_mode_light": "Light",
     "theme_mode_system": "System"

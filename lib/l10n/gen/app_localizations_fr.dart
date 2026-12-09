@@ -40,6 +40,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copied => 'Copié dans le presse-papiers';
 
   @override
+  String get create => 'Créer';
+
+  @override
   String get dismiss => 'Fermer';
 
   @override
@@ -66,6 +69,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get language_fr => 'Français';
+
+  @override
+  String get list_name_hint => 'Nom de la liste';
+
+  @override
+  String get lists_title => 'Vos listes';
 
   @override
   String get mark_as_bought => 'Marquer comme acheté';
@@ -157,6 +166,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get nearby_transfer_unavailable =>
       'Le transfert de liste n\'est pas encore disponible.';
+
+  @override
+  String get new_list => 'Nouvelle liste';
 
   @override
   String no_mail_app(String email) {
@@ -258,6 +270,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get support_email_subject => 'Un problème avec FreshList';
+
+  @override
+  String get switch_list_tooltip => 'Changer de liste';
 
   @override
   String get theme_mode_dark => 'Sombre';

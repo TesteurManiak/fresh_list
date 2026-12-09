@@ -9,6 +9,7 @@ import 'package:fresh_list/src/core/models/recent_search.dart';
 import 'package:fresh_list/src/core/widgets/app_sheet.dart';
 import 'package:fresh_list/src/core/widgets/expressive_search_field.dart';
 import 'package:fresh_list/src/core/widgets/tile_icon.dart';
+import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -72,6 +73,9 @@ class _EditGroceryBottomSheetState extends ConsumerState<EditGroceryBottomSheet>
                 onSubmitted: (name) {
                   final grocery = Grocery(
                     id: widget.initialValue?.id ?? const GroceryId(0),
+                    listId:
+                        widget.initialValue?.listId ??
+                        ref.read(activeListIdNotifierProvider),
                     name: name,
                     updatedAt: ref.read(appClockProvider).now(),
                     order: widget.initialValue?.order ?? 0,
@@ -180,6 +184,9 @@ class _SuggestionTileState extends ConsumerState<_SuggestionTile> {
           : () {
               final grocery = Grocery(
                 id: widget.initialValue?.id ?? const GroceryId(0),
+                listId:
+                    widget.initialValue?.listId ??
+                    ref.read(activeListIdNotifierProvider),
                 completed: widget.initialValue?.completed ?? false,
                 order: widget.initialValue?.order ?? 0,
                 name: widget.item.query,

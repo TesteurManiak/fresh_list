@@ -10,6 +10,7 @@ import 'package:fresh_list/src/core/sharing/nearby_connections.dart';
 import 'package:fresh_list/src/core/widgets/app_sheet.dart';
 import 'package:fresh_list/src/core/widgets/sliver_spacing.dart';
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
+import 'package:fresh_list/src/features/home/notifiers/shopping_list_notifier.dart';
 import 'package:fresh_list/src/features/home/widgets/copied_list_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/error_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/items_added_snack.dart';
@@ -97,6 +98,9 @@ class _SliverSharedListCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
+    final listName = ref.watch(
+      shoppingListNotifierProvider.select((l) => l.value?.name),
+    );
     final itemCount = ref.watch(
       groceryListNotifierProvider.select((l) => l.value?.length ?? 0),
     );
@@ -105,7 +109,7 @@ class _SliverSharedListCard extends ConsumerWidget {
       child: _Card(
         leading: const _Avatar(child: Icon(Icons.shopping_cart_outlined)),
         trailing: const Icon(Icons.copy_rounded),
-        title: strings.nearby_my_list,
+        title: listName ?? strings.nearby_my_list,
         subtitle: strings.nearby_item_count(itemCount),
         onTap: () => copyToClipboard(context, ref),
       ),

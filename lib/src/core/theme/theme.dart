@@ -16,10 +16,18 @@ class const AppTheme._() {
 
   static ThemeData _themeBuilder(ColorScheme cs) {
     final base = ThemeData(colorScheme: cs);
+    final textTheme = GoogleFonts.googleSansTextTheme(base.textTheme);
 
     return base.copyWith(
-      textTheme: GoogleFonts.googleSansTextTheme(base.textTheme),
+      textTheme: textTheme,
       pageTransitionsTheme: _pageTransitionsTheme,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          shape: const StadiumBorder(),
+          textStyle: textTheme.titleMedium?.copyWith(fontWeight: .w600),
+        ),
+      ),
       textSelectionTheme: TextSelectionThemeData(
         selectionColor: base.colorScheme.primary.withValues(alpha: 0.3),
         selectionHandleColor: base.colorScheme.primary,

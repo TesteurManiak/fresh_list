@@ -9,7 +9,7 @@ enum SharedPrefsKey {
   locale,
   themeMode,
   colorPreset,
-  dbVersion;
+  activeListId;
 
   String get key => '$_prefix$name';
 

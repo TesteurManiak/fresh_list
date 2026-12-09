@@ -6,6 +6,7 @@ import 'package:fresh_list/src/core/models/recent_search.dart';
 import 'package:fresh_list/src/core/sharing/shared_grocery_list_codec.dart';
 import 'package:fresh_list/src/features/home/data/repositories/home_repository.dart';
 import 'package:fresh_list/src/features/home/data/sources/home_local_datasource.dart';
+import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 
 final groceryListNotifierProvider =
     StreamNotifierProvider.autoDispose<GroceryListNotifier, IList<Grocery>>(
@@ -14,14 +15,23 @@ final groceryListNotifierProvider =
 
 class GroceryListNotifier extends StreamNotifier<IList<Grocery>> {
   @override
-  Stream<IList<Grocery>> build() =>
-      ref.watch(homeLocalDatasourceProvider).watchGroceries();
+  Stream<IList<Grocery>> build() {
+    final activeListId = ref.watch(activeListIdNotifierProvider);
+    return ref
+        .watch(homeLocalDatasourceProvider)
+        .watchGroceries(activeListId)
+        .map((e) => e.lock);
+  }
 
   Future<void> createGrocery(Grocery grocery) async {
     final elements = state.value;
     if (elements == null) return;
 
-    final newElement = grocery.copyWith(order: elements.length);
+    final activeListId = ref.read(activeListIdNotifierProvider);
+    final newElement = grocery.copyWith(
+      listId: activeListId,
+      order: elements.length,
+    );
     state = AsyncData(elements.add(newElement));
     await ref.read(homeRepositoryProvider).addGrocery(newElement);
   }
@@ -72,7 +82,11 @@ class GroceryListNotifier extends StreamNotifier<IList<Grocery>> {
 
     await ref
         .read(homeLocalDatasourceProvider)
-        .deleteGrocery(id: grocery.id, order: grocery.order);
+        .deleteGrocery(
+          id: grocery.id,
+          listId: grocery.listId,
+          order: grocery.order,
+        );
   }
 
   Future<void> reorder(int oldIndex, int newIndex) async {
@@ -99,6 +113,7 @@ class GroceryListNotifier extends StreamNotifier<IList<Grocery>> {
         .read(homeLocalDatasourceProvider)
         .reorderGroceries(
           id: elementToMove.id,
+          listId: elementToMove.listId,
           oldIndex: oldIndex,
           newIndex: newIndex,
         );
@@ -122,12 +137,16 @@ class GroceryListNotifier extends StreamNotifier<IList<Grocery>> {
 
   Future<void> clearGroceries() async {
     state = const AsyncData(IListConst([]));
-    await ref.read(homeLocalDatasourceProvider).clearGroceries();
+    final activeListId = ref.read(activeListIdNotifierProvider);
+    await ref.read(homeLocalDatasourceProvider).clearGroceries(activeListId);
   }
 }
 
 final watchRecentSearchesProvider = StreamProvider.autoDispose
     .family<IList<RecentSearch>, String>((ref, query) {
       if (query.isEmpty) return Stream.value(const IListConst([]));
-      return ref.watch(homeLocalDatasourceProvider).watchRecentSearches(query);
+      return ref
+          .watch(homeLocalDatasourceProvider)
+          .watchRecentSearches(query)
+          .map((e) => e.lock);
     });
