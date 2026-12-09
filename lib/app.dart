@@ -32,10 +32,7 @@ class App extends ConsumerWidget {
 
     return MaterialApp.router(
       title: AppConstants.appName,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: ref.watch(localeNotifierProvider),
       theme: lightTheme,
