@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,7 +84,7 @@ class ListSwitcherSheet extends ConsumerWidget
               textStyle: textTheme.titleMedium?.copyWith(fontWeight: .w600),
             ),
             onPressed: () {
-              unawaited(HapticsHelper.light());
+              HapticsHelper.light();
               Navigator.pop(context, true);
             },
             icon: const Icon(Icons.add_rounded),
@@ -149,12 +147,10 @@ class _ListSwitcherTileState extends ConsumerState<_ListSwitcherTile> {
         child: InkWell(
           borderRadius: borderRadius,
           onTap: () {
-            unawaited(HapticsHelper.selection());
-            unawaited(
-              ref
-                  .read(activeListIdNotifierProvider.notifier)
-                  .select(summary.list.id),
-            );
+            HapticsHelper.selection();
+            ref
+                .read(activeListIdNotifierProvider.notifier)
+                .select(summary.list.id);
             Navigator.pop(context);
           },
           child: Padding(
@@ -212,18 +208,15 @@ class _ListSwitcherTileState extends ConsumerState<_ListSwitcherTile> {
         if (details.progress >= _dismissThreshold && !hasTriggeredHaptic) {
           HapticFeedback.lightImpact();
           hasTriggeredHaptic = true;
-        } else if (details.progress < _dismissThreshold &&
-            hasTriggeredHaptic) {
+        } else if (details.progress < _dismissThreshold && hasTriggeredHaptic) {
           hasTriggeredHaptic = false;
         }
       },
       onDismissed: (_) {
-        unawaited(HapticsHelper.medium());
-        unawaited(
-          ref
-              .read(shoppingListsNotifierProvider.notifier)
-              .deleteList(summary.list.id),
-        );
+        HapticsHelper.medium();
+        ref
+            .read(shoppingListsNotifierProvider.notifier)
+            .deleteList(summary.list.id);
       },
       background: SwipeToDeleteBackground(
         isThresholdReached: isThresholdReached,

@@ -24,7 +24,7 @@ class ShoppingListNotifier extends StreamNotifier<GroceryList> {
       if (list != null) return list;
 
       // Recover if the persisted active list ID no longer exists in the DB.
-      unawaited(_recoverMissingList(activeId));
+      _recoverMissingList(activeId);
       return GroceryList(id: activeId, name: AppConstants.appName);
     });
   }
