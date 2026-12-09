@@ -15,10 +15,10 @@ import 'package:path_provider/path_provider.dart';
   tables: [ShoppingListsTable, GroceriesTable, RecentSearchesTable],
 )
 class AppDatabase extends $AppDatabase {
-  new() : super(_openConnection());
+  new([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => AppMigrationStrategy(this);
