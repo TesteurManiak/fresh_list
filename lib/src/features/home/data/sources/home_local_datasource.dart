@@ -48,15 +48,15 @@ class const HomeLocalDataSource({
           ..groupBy([db.shoppingListsTable.id])
           ..orderBy([OrderingTerm.asc(db.shoppingListsTable.id)]);
 
-    return query.watch().map(
-      (rows) => [
-        for (final row in rows)
-          (
+    return query
+        .map(
+          (row) => (
             list: row.readTable(db.shoppingListsTable).toEntity(),
             itemCount: row.read(itemCount) ?? 0,
           ),
-      ].toIList(),
-    );
+        )
+        .watch()
+        .map(IList.new);
   }
 
   Future<GroceryListId> createShoppingList(String name) async {
