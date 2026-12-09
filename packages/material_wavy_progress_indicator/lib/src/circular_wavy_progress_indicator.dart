@@ -1,6 +1,3 @@
-// lint not needed
-// ignore_for_file: use_late_for_private_fields_and_variables
-
 import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
