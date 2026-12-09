@@ -40,6 +40,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copied => 'Copié dans le presse-papiers';
 
   @override
+  String get create => 'Créer';
+
+  @override
+  String get delete_list => 'Supprimer la liste';
+
+  @override
+  String delete_list_confirmation_message(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cela supprimera définitivement cette liste et ses $count articles.',
+      one: 'Cela supprimera définitivement cette liste et son article.',
+      zero: 'Cette liste vide sera définitivement supprimée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String delete_list_confirmation_title(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
   String get dismiss => 'Fermer';
 
   @override
@@ -66,6 +90,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get language_fr => 'Français';
+
+  @override
+  String get list_name_hint => 'Nom de la liste';
+
+  @override
+  String get lists_title => 'Vos listes';
 
   @override
   String get mark_as_bought => 'Marquer comme acheté';
@@ -159,6 +189,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le transfert de liste n\'est pas encore disponible.';
 
   @override
+  String get new_list => 'Nouvelle liste';
+
+  @override
   String no_mail_app(String email) {
     return 'Écrivez à $email';
   }
@@ -174,6 +207,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quick_action_share => 'Partager';
+
+  @override
+  String get rename_list => 'Renommer la liste';
+
+  @override
+  String get save => 'Enregistrer';
 
   @override
   String get settings_about_title => 'À propos';
@@ -258,6 +297,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get support_email_subject => 'Un problème avec FreshList';
+
+  @override
+  String get switch_list_tooltip => 'Changer de liste';
 
   @override
   String get theme_mode_dark => 'Sombre';

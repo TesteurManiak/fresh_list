@@ -153,6 +153,30 @@ abstract class AppLocalizations {
   /// **'Copié dans le presse-papiers'**
   String get copied;
 
+  /// No description provided for @create.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get create;
+
+  /// No description provided for @delete_list.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la liste'**
+  String get delete_list;
+
+  /// No description provided for @delete_list_confirmation_message.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Cette liste vide sera définitivement supprimée.} one{Cela supprimera définitivement cette liste et son article.} other{Cela supprimera définitivement cette liste et ses {count} articles.}}'**
+  String delete_list_confirmation_message(int count);
+
+  /// No description provided for @delete_list_confirmation_title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer « {name} » ?'**
+  String delete_list_confirmation_title(String name);
+
   /// No description provided for @dismiss.
   ///
   /// In fr, this message translates to:
@@ -200,6 +224,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Français'**
   String get language_fr;
+
+  /// No description provided for @list_name_hint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la liste'**
+  String get list_name_hint;
+
+  /// No description provided for @lists_title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos listes'**
+  String get lists_title;
 
   /// No description provided for @mark_as_bought.
   ///
@@ -315,6 +351,12 @@ abstract class AppLocalizations {
   /// **'Le transfert de liste n\'est pas encore disponible.'**
   String get nearby_transfer_unavailable;
 
+  /// No description provided for @new_list.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle liste'**
+  String get new_list;
+
   /// No description provided for @no_mail_app.
   ///
   /// In fr, this message translates to:
@@ -344,6 +386,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Partager'**
   String get quick_action_share;
+
+  /// No description provided for @rename_list.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer la liste'**
+  String get rename_list;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
 
   /// No description provided for @settings_about_title.
   ///
@@ -512,6 +566,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un problème avec FreshList'**
   String get support_email_subject;
+
+  /// No description provided for @switch_list_tooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de liste'**
+  String get switch_list_tooltip;
 
   /// No description provided for @theme_mode_dark.
   ///

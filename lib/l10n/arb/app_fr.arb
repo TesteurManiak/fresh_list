@@ -9,6 +9,24 @@
     "close": "Fermer",
     "coming_soon": "Bientôt disponible !",
     "copied": "Copié dans le presse-papiers",
+    "create": "Créer",
+    "delete_list": "Supprimer la liste",
+    "delete_list_confirmation_message": "{count, plural, =0{Cette liste vide sera définitivement supprimée.} one{Cela supprimera définitivement cette liste et son article.} other{Cela supprimera définitivement cette liste et ses {count} articles.}}",
+    "@delete_list_confirmation_message": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "delete_list_confirmation_title": "Supprimer « {name} » ?",
+    "@delete_list_confirmation_title": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
     "dismiss": "Fermer",
     "edit_grocery": "Modifier",
     "empty_grocery_list": "Votre liste est vide.\nAjoutez des articles en appuyant sur le bouton \"+\".",
@@ -24,6 +42,8 @@
     },
     "language_en": "Anglais",
     "language_fr": "Français",
+    "list_name_hint": "Nom de la liste",
+    "lists_title": "Vos listes",
     "mark_as_bought": "Marquer comme acheté",
     "nearby_add": "Ajouter",
     "nearby_connect": "Connecter",
@@ -86,6 +106,7 @@
     "nearby_send_list": "Envoyer la liste",
     "nearby_share_grocery_list": "Partager la liste de courses",
     "nearby_transfer_unavailable": "Le transfert de liste n'est pas encore disponible.",
+    "new_list": "Nouvelle liste",
     "no_mail_app": "Écrivez à {email}",
     "@no_mail_app": {
         "placeholders": {
@@ -98,6 +119,8 @@
     "quick_action_delete": "Supprimer",
     "quick_action_edit": "Modifier",
     "quick_action_share": "Partager",
+    "rename_list": "Renommer la liste",
+    "save": "Enregistrer",
     "settings_about_title": "À propos",
     "settings_color_title": "Style de couleur",
     "settings_language_title": "Langue",
@@ -126,6 +149,7 @@
     "settings_theme_title": "Thème",
     "settings_title": "Paramètres",
     "support_email_subject": "Un problème avec FreshList",
+    "switch_list_tooltip": "Changer de liste",
     "theme_mode_dark": "Sombre",
     "theme_mode_light": "Clair",
     "theme_mode_system": "Système"

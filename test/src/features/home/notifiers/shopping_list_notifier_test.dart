@@ -5,11 +5,15 @@ import 'package:fresh_list/src/core/constants/consts.dart';
 import 'package:fresh_list/src/core/database/database.dart';
 import 'package:fresh_list/src/core/models/grocery_list.dart';
 import 'package:fresh_list/src/features/home/notifiers/shopping_list_notifier.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late AppDatabase db;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
   });
 

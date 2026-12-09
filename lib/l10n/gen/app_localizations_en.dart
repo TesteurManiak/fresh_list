@@ -40,6 +40,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copied => 'Copied to clipboard';
 
   @override
+  String get create => 'Create';
+
+  @override
+  String get delete_list => 'Delete list';
+
+  @override
+  String delete_list_confirmation_message(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This will permanently delete this list and its $count items.',
+      one: 'This will permanently delete this list and its 1 item.',
+      zero: 'This empty list will be permanently deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String delete_list_confirmation_title(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
   String get dismiss => 'Dismiss';
 
   @override
@@ -65,6 +88,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language_fr => 'French';
+
+  @override
+  String get list_name_hint => 'List name';
+
+  @override
+  String get lists_title => 'Your lists';
 
   @override
   String get mark_as_bought => 'Mark as bought';
@@ -158,6 +187,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'List transfer is not available yet.';
 
   @override
+  String get new_list => 'New list';
+
+  @override
   String no_mail_app(String email) {
     return 'No mail app. Write to $email';
   }
@@ -173,6 +205,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quick_action_share => 'Share';
+
+  @override
+  String get rename_list => 'Rename list';
+
+  @override
+  String get save => 'Save';
 
   @override
   String get settings_about_title => 'About';
@@ -257,6 +295,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get support_email_subject => 'Something wrong with FreshList';
+
+  @override
+  String get switch_list_tooltip => 'Switch list';
 
   @override
   String get theme_mode_dark => 'Dark';

@@ -33,15 +33,73 @@ class const HomeLocalDataSource({
         .map((l) => l?.toEntity());
   }
 
+  Stream<IList<GroceryListSummary>> watchShoppingLists() {
+    final query = db.select(db.shoppingListsTable).join([
+      leftOuterJoin(
+        db.groceriesTable,
+        db.groceriesTable.listId.equalsExp(db.shoppingListsTable.id) &
+            db.groceriesTable.deletedAt.isNull(),
+      ),
+    ])..orderBy([OrderingTerm.asc(db.shoppingListsTable.id)]);
+
+    return query.watch().map((rows) {
+      final grouped = <int, ({GroceryList list, int total})>{};
+
+      for (final row in rows) {
+        final list = row.readTable(db.shoppingListsTable).toEntity();
+        final grocery = row.readTableOrNull(db.groceriesTable);
+        final current = grouped[list.id];
+
+        if (current == null) {
+          grouped[list.id] = (list: list, total: grocery != null ? 1 : 0);
+        } else if (grocery != null) {
+          grouped[list.id] = (list: current.list, total: current.total + 1);
+        }
+      }
+
+      return [
+        for (final entry in grouped.values)
+          (list: entry.list, itemCount: entry.total),
+      ].toIList();
+    });
+  }
+
+  Future<GroceryListId> createShoppingList(String name) async {
+    final id = await db
+        .into(db.shoppingListsTable)
+        .insert(ShoppingListsTableCompanion.insert(name: name));
+    return GroceryListId(id);
+  }
+
   Future<void> renameShoppingList(GroceryListId id, String name) async {
     await db
         .into(db.shoppingListsTable)
         .insertOnConflictUpdate(ShoppingListsTableData(id: id, name: name));
   }
 
-  Stream<IList<Grocery>> watchGroceries() {
+  Future<void> deleteShoppingList(GroceryListId id) async {
+    await db.transaction(() async {
+      await (db.delete(
+        db.groceriesTable,
+      )..where((g) => g.listId.equals(id))).go();
+      await (db.delete(
+        db.shoppingListsTable,
+      )..where((l) => l.id.equals(id))).go();
+    });
+  }
+
+  Future<GroceryListId?> getFirstShoppingListId() async {
+    final row =
+        await (db.select(db.shoppingListsTable)
+              ..orderBy([(t) => OrderingTerm.asc(t.id)])
+              ..limit(1))
+            .getSingleOrNull();
+    return row == null ? null : GroceryListId(row.id);
+  }
+
+  Stream<IList<Grocery>> watchGroceries(GroceryListId listId) {
     return (db.select(db.groceriesTable)
-          ..where((g) => g.deletedAt.isNull())
+          ..where((g) => g.listId.equals(listId) & g.deletedAt.isNull())
           ..orderBy([(t) => OrderingTerm(expression: t.order)]))
         .watch()
         .map((g) => g.map((e) => e.toEntity()).toIList());
@@ -68,6 +126,7 @@ class const HomeLocalDataSource({
   /// Update the `order` column of each grocery in the database.
   Future<void> reorderGroceries({
     required int id,
+    required GroceryListId listId,
     required int oldIndex,
     required int newIndex,
   }) async {
@@ -79,6 +138,7 @@ class const HomeLocalDataSource({
         // newIndex itself
         await (db.update(db.groceriesTable)..where(
               (g) =>
+                  g.listId.equals(listId) &
                   g.order.isBiggerThanValue(oldIndex) &
                   g.order.isSmallerOrEqualValue(newIndex),
             ))
@@ -92,6 +152,7 @@ class const HomeLocalDataSource({
         // newIndex itself
         await (db.update(db.groceriesTable)..where(
               (g) =>
+                  g.listId.equals(listId) &
                   g.order.isBiggerOrEqualValue(newIndex) &
                   g.order.isSmallerThanValue(oldIndex),
             ))
@@ -112,24 +173,31 @@ class const HomeLocalDataSource({
   Future<int> addGrocery(Grocery grocery) =>
       db.into(db.groceriesTable).insert(grocery.insert());
 
-  Future<void> deleteGrocery({required int id, required int order}) async {
+  Future<void> deleteGrocery({
+    required int id,
+    required GroceryListId listId,
+    required int order,
+  }) async {
     await db.transaction(() async {
       // Delete the specified entry
       await (db.delete(db.groceriesTable)..where((g) => g.id.equals(id))).go();
 
       // Shift all subsequent items down by 1 to fill the gap
-      await (db.update(
-        db.groceriesTable,
-      )..where((g) => g.order.isBiggerThanValue(order))).write(
-        GroceriesTableCompanion.custom(
-          order: db.groceriesTable.order - const Constant(1),
-        ),
-      );
+      await (db.update(db.groceriesTable)..where(
+            (g) => g.listId.equals(listId) & g.order.isBiggerThanValue(order),
+          ))
+          .write(
+            GroceriesTableCompanion.custom(
+              order: db.groceriesTable.order - const Constant(1),
+            ),
+          );
     });
   }
 
-  Future<void> clearGroceries() async {
-    await db.delete(db.groceriesTable).go();
+  Future<void> clearGroceries(GroceryListId listId) async {
+    await (db.delete(
+      db.groceriesTable,
+    )..where((g) => g.listId.equals(listId))).go();
   }
 
   Future<void> addRecentSearch(String query) async {
