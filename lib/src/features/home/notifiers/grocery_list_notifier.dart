@@ -39,17 +39,22 @@ class GroceryListNotifier extends StreamNotifier<IList<Grocery>> {
     final elements = state.value;
     if (elements == null) return 0;
 
+    final targetListId = ref.read(activeListIdNotifierProvider);
+    final repository = ref.read(homeRepositoryProvider);
     final names = {for (final g in elements) g.name.toLowerCase()};
     final now = ref.read(appClockProvider).now();
+    var nextOrder = elements.length;
     var added = 0;
-    for (final (index, item) in items.indexed) {
+
+    for (final item in items) {
       // `add` also dedupes repeated names within the received list.
       if (!names.add(item.name.toLowerCase())) continue;
 
-      await createGrocery(
+      await repository.addGrocery(
         Grocery(
           id: const GroceryId(0),
-          order: elements.length + index,
+          listId: targetListId,
+          order: nextOrder++,
           name: item.name,
           completed: item.completed,
           updatedAt: now,

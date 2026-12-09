@@ -2,7 +2,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fresh_list/l10n/gen/app_localizations.dart';
 import 'package:fresh_list/src/core/constants/consts.dart';
 import 'package:fresh_list/src/core/database/database.dart';
 import 'package:fresh_list/src/core/models/grocery.dart';
@@ -11,6 +10,8 @@ import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.d
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../helpers/testable_app.dart';
 
 void main() {
   late AppDatabase db;
@@ -29,20 +30,6 @@ void main() {
     await db.close();
   });
 
-  Widget buildApp(ProviderContainer container) {
-    return UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        localizationsDelegates: [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: HomeView(),
-      ),
-    );
-  }
-
   testWidgets('switches and creates lists from HomeView AppBar', (
     tester,
   ) async {
@@ -52,7 +39,9 @@ void main() {
     addTearDown(container.dispose);
     await container.read(activeListIdNotifierProvider.notifier).init();
 
-    await tester.pumpWidget(buildApp(container));
+    await tester.pumpWidget(
+      TestableApp(container: container, child: const HomeView()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(AppConstants.appName), findsOneWidget);
@@ -120,7 +109,9 @@ void main() {
     addTearDown(container.dispose);
     await container.read(activeListIdNotifierProvider.notifier).init();
 
-    await tester.pumpWidget(buildApp(container));
+    await tester.pumpWidget(
+      TestableApp(container: container, child: const HomeView()),
+    );
     await tester.pumpAndSettle();
 
     // Create a second list via the switcher.

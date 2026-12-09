@@ -187,4 +187,28 @@ void main() {
     expect(summaries.single.list.id, defaultShoppingListId);
     expect(summaries.single.list.name, AppConstants.appName);
   });
+
+  test('concurrent deletions never delete the last remaining list', () async {
+    final container = await createContainer();
+    await container.read(shoppingListsNotifierProvider.future);
+
+    final secondId = await container
+        .read(shoppingListsNotifierProvider.notifier)
+        .createList('Concurrent');
+    expect(secondId, isNotNull);
+
+    final notifier = container.read(shoppingListsNotifierProvider.notifier);
+    final results = await Future.wait([
+      notifier.deleteList(defaultShoppingListId),
+      notifier.deleteList(secondId!),
+    ]);
+
+    expect(results.where((deleted) => deleted), hasLength(1));
+
+    await Future<void>.delayed(Duration.zero);
+    final remaining = await container.read(
+      shoppingListsNotifierProvider.future,
+    );
+    expect(remaining, hasLength(1));
+  });
 }
