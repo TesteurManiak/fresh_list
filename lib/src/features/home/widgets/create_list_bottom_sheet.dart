@@ -6,22 +6,18 @@ import 'package:fresh_list/src/core/widgets/expressive_search_field.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditListBottomSheet extends StatefulWidget
+class CreateListBottomSheet extends StatefulWidget
     with ShowableBottomSheetMixin<String> {
-  const new({this.initialName, super.key});
-
-  final String? initialName;
+  const new({super.key});
 
   @override
-  State<EditListBottomSheet> createState() => _EditListBottomSheetState();
+  State<CreateListBottomSheet> createState() => _CreateListBottomSheetState();
 }
 
-class _EditListBottomSheetState extends State<EditListBottomSheet>
+class _CreateListBottomSheetState extends State<CreateListBottomSheet>
     with HookMixin {
-  late final controller = useTextEditingController(text: widget.initialName);
-  late final canSubmitNotifier = useValue(
-    (widget.initialName ?? '').trim().isNotEmpty,
-  );
+  late final controller = useTextEditingController();
+  late final canSubmitNotifier = useValue(false);
 
   @override
   void initState() {
@@ -42,7 +38,6 @@ class _EditListBottomSheetState extends State<EditListBottomSheet>
     final cs = ColorScheme.of(context);
     final strings = context.strings;
     final textTheme = TextTheme.of(context);
-    final isEdition = widget.initialName != null;
 
     return AppSheet(
       backgroundColor: cs.surfaceContainerLow,
@@ -56,7 +51,7 @@ class _EditListBottomSheetState extends State<EditListBottomSheet>
               const CloseButton(),
               Expanded(
                 child: Text(
-                  isEdition ? strings.rename_list : strings.new_list,
+                  strings.new_list,
                   style: GoogleFonts.unbounded(
                     textStyle: textTheme.titleLarge,
                     fontWeight: .w600,
@@ -81,13 +76,8 @@ class _EditListBottomSheetState extends State<EditListBottomSheet>
             valueListenable: canSubmitNotifier,
             builder: (context, canSubmit, _) {
               return FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                  shape: const StadiumBorder(),
-                  textStyle: textTheme.titleMedium?.copyWith(fontWeight: .w600),
-                ),
                 onPressed: canSubmit ? _submit : null,
-                child: Text(isEdition ? strings.save : strings.create),
+                child: Text(strings.create),
               );
             },
           ),

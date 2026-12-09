@@ -1,18 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/src/core/models/grocery.dart';
 import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/core/widgets/checkbox.dart';
-import 'package:fresh_list/src/core/widgets/swipe_to_delete_background.dart';
+import 'package:fresh_list/src/core/widgets/swipe_to_delete.dart';
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
 import 'package:fresh_list/src/features/home/widgets/edit_grocery_bottom_sheet.dart';
 import 'package:fresh_list/src/features/home/widgets/edited_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/grocery_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-class GroceryTile extends ConsumerStatefulWidget {
+class GroceryTile extends ConsumerWidget {
   const new(
     this.grocery, {
     required Key super.key,
@@ -39,45 +38,17 @@ class GroceryTile extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<GroceryTile> createState() => _GroceryTileState();
-}
-
-class _GroceryTileState extends ConsumerState<GroceryTile> {
-  double dragProgress = 0;
-  bool hasTriggeredHaptic = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final grocery = widget.grocery;
-    final isThresholdReached = dragProgress >= widget.dismissThreshold;
-
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const .symmetric(vertical: GroceryTile.tileGap),
-      child: Dismissible(
-        key: Key('GroceryTile-${grocery.id}'),
-        direction: .endToStart,
-        dismissThresholds: {.endToStart: widget.dismissThreshold},
-        onUpdate: (details) {
-          setState(() => dragProgress = details.progress);
-
-          if (details.progress >= widget.dismissThreshold &&
-              !hasTriggeredHaptic) {
-            HapticFeedback.lightImpact();
-            hasTriggeredHaptic = true;
-          } else if (details.progress < widget.dismissThreshold &&
-              hasTriggeredHaptic) {
-            hasTriggeredHaptic = false;
-          }
-        },
-        onDismissed: (_) => ref
+      padding: const .symmetric(vertical: tileGap),
+      child: SwipeToDelete(
+        dismissKey: Key('GroceryTile-${grocery.id}'),
+        dismissThreshold: dismissThreshold,
+        backgroundColor: ColorScheme.of(context).surface,
+        onDismissed: () => ref
             .read(groceryListNotifierProvider.notifier)
             .deleteGrocery(grocery),
-        background: SwipeToDeleteBackground(
-          isThresholdReached: isThresholdReached,
-          dragProgress: dragProgress,
-          backgroundColor: ColorScheme.of(context).surface,
-        ),
-        child: _Card(grocery: grocery, borderRadius: widget.borderRadius),
+        child: _Card(grocery: grocery, borderRadius: borderRadius),
       ),
     );
   }

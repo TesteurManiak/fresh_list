@@ -34,34 +34,29 @@ class const HomeLocalDataSource({
   }
 
   Stream<IList<GroceryListSummary>> watchShoppingLists() {
-    final query = db.select(db.shoppingListsTable).join([
-      leftOuterJoin(
-        db.groceriesTable,
-        db.groceriesTable.listId.equalsExp(db.shoppingListsTable.id) &
-            db.groceriesTable.deletedAt.isNull(),
-      ),
-    ])..orderBy([OrderingTerm.asc(db.shoppingListsTable.id)]);
+    final itemCount = db.groceriesTable.id.count();
+    final query =
+        db.select(db.shoppingListsTable).join([
+            leftOuterJoin(
+              db.groceriesTable,
+              db.groceriesTable.listId.equalsExp(db.shoppingListsTable.id) &
+                  db.groceriesTable.deletedAt.isNull(),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([itemCount])
+          ..groupBy([db.shoppingListsTable.id])
+          ..orderBy([OrderingTerm.asc(db.shoppingListsTable.id)]);
 
-    return query.watch().map((rows) {
-      final grouped = <int, ({GroceryList list, int total})>{};
-
-      for (final row in rows) {
-        final list = row.readTable(db.shoppingListsTable).toEntity();
-        final grocery = row.readTableOrNull(db.groceriesTable);
-        final current = grouped[list.id];
-
-        if (current == null) {
-          grouped[list.id] = (list: list, total: grocery != null ? 1 : 0);
-        } else if (grocery != null) {
-          grouped[list.id] = (list: current.list, total: current.total + 1);
-        }
-      }
-
-      return [
-        for (final entry in grouped.values)
-          (list: entry.list, itemCount: entry.total),
-      ].toIList();
-    });
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (
+            list: row.readTable(db.shoppingListsTable).toEntity(),
+            itemCount: row.read(itemCount) ?? 0,
+          ),
+      ].toIList(),
+    );
   }
 
   Future<GroceryListId> createShoppingList(String name) async {

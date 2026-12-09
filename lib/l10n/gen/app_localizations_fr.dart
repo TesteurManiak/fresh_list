@@ -43,27 +43,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get create => 'Créer';
 
   @override
-  String get delete_list => 'Supprimer la liste';
-
-  @override
-  String delete_list_confirmation_message(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Cela supprimera définitivement cette liste et ses $count articles.',
-      one: 'Cela supprimera définitivement cette liste et son article.',
-      zero: 'Cette liste vide sera définitivement supprimée.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String delete_list_confirmation_title(String name) {
-    return 'Supprimer « $name » ?';
-  }
-
-  @override
   String get dismiss => 'Fermer';
 
   @override
@@ -207,12 +186,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quick_action_share => 'Partager';
-
-  @override
-  String get rename_list => 'Renommer la liste';
-
-  @override
-  String get save => 'Enregistrer';
 
   @override
   String get settings_about_title => 'À propos';

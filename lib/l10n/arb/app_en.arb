@@ -10,23 +10,6 @@
     "coming_soon": "Coming soon — stay tuned!",
     "copied": "Copied to clipboard",
     "create": "Create",
-    "delete_list": "Delete list",
-    "delete_list_confirmation_message": "{count, plural, =0{This empty list will be permanently deleted.} one{This will permanently delete this list and its 1 item.} other{This will permanently delete this list and its {count} items.}}",
-    "@delete_list_confirmation_message": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "delete_list_confirmation_title": "Delete \"{name}\"?",
-    "@delete_list_confirmation_title": {
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
     "dismiss": "Dismiss",
     "edit_grocery": "Edit",
     "empty_grocery_list": "Your grocery list is empty.\nAdd items by clicking the \"+\" button.",
@@ -119,8 +102,6 @@
     "quick_action_delete": "Delete",
     "quick_action_edit": "Edit",
     "quick_action_share": "Share",
-    "rename_list": "Rename list",
-    "save": "Save",
     "settings_about_title": "About",
     "settings_color_title": "Color style",
     "settings_language_title": "Language",

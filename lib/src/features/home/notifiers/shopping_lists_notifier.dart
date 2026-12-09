@@ -1,6 +1,5 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fresh_list/src/core/constants/consts.dart';
 import 'package:fresh_list/src/core/models/grocery_list.dart';
 import 'package:fresh_list/src/features/home/data/sources/home_local_datasource.dart';
 import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
@@ -25,15 +24,6 @@ class ShoppingListsNotifier extends StreamNotifier<IList<GroceryListSummary>> {
         .createShoppingList(trimmed);
     await ref.read(activeListIdNotifierProvider.notifier).select(newId);
     return newId;
-  }
-
-  Future<void> renameList(GroceryListId id, String name) async {
-    final trimmed = name.trim();
-    final newName = trimmed.isEmpty ? AppConstants.appName : trimmed;
-
-    await ref
-        .read(homeLocalDatasourceProvider)
-        .renameShoppingList(id, newName);
   }
 
   Future<bool> deleteList(GroceryListId id) async {

@@ -8,7 +8,7 @@ import 'package:fresh_list/src/core/mixins/hook.dart';
 import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/features/home/notifiers/shopping_list_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/shopping_lists_notifier.dart';
-import 'package:fresh_list/src/features/home/widgets/edit_list_bottom_sheet.dart';
+import 'package:fresh_list/src/features/home/widgets/create_list_bottom_sheet.dart';
 import 'package:fresh_list/src/features/home/widgets/list_switcher_sheet.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,9 +31,7 @@ class _ListTitleState extends ConsumerState<ListTitle> with HookMixin {
   void initState() {
     super.initState();
     focusNode.addListener(() {
-      if (!focusNode.hasFocus) {
-        editionNotifier.value = false;
-      }
+      if (!focusNode.hasFocus) editionNotifier.value = false;
     });
   }
 
@@ -46,7 +44,7 @@ class _ListTitleState extends ConsumerState<ListTitle> with HookMixin {
       if (mounted) isSheetOpenNotifier.value = false;
       if (shouldCreateList != true || !mounted) return;
 
-      final name = await const EditListBottomSheet().show(context);
+      final name = await const CreateListBottomSheet().show(context);
       if (name == null || !mounted) return;
 
       await ref.read(shoppingListsNotifierProvider.notifier).createList(name);
@@ -100,59 +98,56 @@ class _ListTitleState extends ConsumerState<ListTitle> with HookMixin {
       child: Semantics(
         button: true,
         label: '$title, ${strings.switch_list_tooltip}',
-        child: Tooltip(
-          message: strings.switch_list_tooltip,
-          child: Material(
-            type: .transparency,
-            child: InkWell(
-              key: const Key('list_switcher_trigger'),
-              borderRadius: .circular(24),
-              onTap: _openSwitcher,
-              onLongPress: () => _startInlineRename(title),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const .symmetric(horizontal: 6, vertical: 4),
-                  child: Row(
-                    mainAxisSize: .min,
-                    spacing: 4,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          style: textStyle,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                        ),
+        child: Material(
+          type: .transparency,
+          child: InkWell(
+            key: const Key('list_switcher_trigger'),
+            borderRadius: .circular(24),
+            onTap: _openSwitcher,
+            onLongPress: () => _startInlineRename(title),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const .symmetric(horizontal: 6, vertical: 4),
+                child: Row(
+                  mainAxisSize: .min,
+                  spacing: 4,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: textStyle,
+                        maxLines: 1,
+                        overflow: .ellipsis,
                       ),
-                      ValueListenableBuilder(
-                        valueListenable: isSheetOpenNotifier,
-                        builder: (context, isOpen, child) {
-                          final target = isOpen ? 1.0 : 0.0;
-                          if (disableAnimations) {
-                            return Transform.rotate(
-                              angle: target * math.pi,
-                              child: child,
-                            );
-                          }
-                          return SingleMotionBuilder(
-                            motion: const MaterialSpringMotion
-                                .expressiveSpatialFast(),
-                            value: target,
-                            builder: (_, value, child) => Transform.rotate(
-                              angle: value * math.pi,
-                              child: child,
-                            ),
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: isSheetOpenNotifier,
+                      builder: (context, isOpen, child) {
+                        final target = isOpen ? 1.0 : 0.0;
+                        if (disableAnimations) {
+                          return Transform.rotate(
+                            angle: target * math.pi,
                             child: child,
                           );
-                        },
-                        child: Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: cs.onSurfaceVariant,
-                        ),
+                        }
+                        return SingleMotionBuilder(
+                          motion: const MaterialSpringMotion
+                              .expressiveSpatialFast(),
+                          value: target,
+                          builder: (_, value, child) => Transform.rotate(
+                            angle: value * math.pi,
+                            child: child,
+                          ),
+                          child: child,
+                        );
+                      },
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: cs.onSurfaceVariant,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

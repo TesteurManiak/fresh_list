@@ -43,26 +43,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get create => 'Create';
 
   @override
-  String get delete_list => 'Delete list';
-
-  @override
-  String delete_list_confirmation_message(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'This will permanently delete this list and its $count items.',
-      one: 'This will permanently delete this list and its 1 item.',
-      zero: 'This empty list will be permanently deleted.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String delete_list_confirmation_title(String name) {
-    return 'Delete \"$name\"?';
-  }
-
-  @override
   String get dismiss => 'Dismiss';
 
   @override
@@ -205,12 +185,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quick_action_share => 'Share';
-
-  @override
-  String get rename_list => 'Rename list';
-
-  @override
-  String get save => 'Save';
 
   @override
   String get settings_about_title => 'About';

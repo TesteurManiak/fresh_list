@@ -159,24 +159,6 @@ abstract class AppLocalizations {
   /// **'Créer'**
   String get create;
 
-  /// No description provided for @delete_list.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer la liste'**
-  String get delete_list;
-
-  /// No description provided for @delete_list_confirmation_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =0{Cette liste vide sera définitivement supprimée.} one{Cela supprimera définitivement cette liste et son article.} other{Cela supprimera définitivement cette liste et ses {count} articles.}}'**
-  String delete_list_confirmation_message(int count);
-
-  /// No description provided for @delete_list_confirmation_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer « {name} » ?'**
-  String delete_list_confirmation_title(String name);
-
   /// No description provided for @dismiss.
   ///
   /// In fr, this message translates to:
@@ -386,18 +368,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Partager'**
   String get quick_action_share;
-
-  /// No description provided for @rename_list.
-  ///
-  /// In fr, this message translates to:
-  /// **'Renommer la liste'**
-  String get rename_list;
-
-  /// No description provided for @save.
-  ///
-  /// In fr, this message translates to:
-  /// **'Enregistrer'**
-  String get save;
 
   /// No description provided for @settings_about_title.
   ///

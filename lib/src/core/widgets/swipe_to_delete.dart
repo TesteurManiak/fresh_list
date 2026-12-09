@@ -1,15 +1,74 @@
+import 'package:flutter/services.dart';
 import 'package:fresh_list/gen/assets.gen.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Expressive pill-shaped red swipe background with an animated trash icon,
-/// used behind [Dismissible] tiles.
-class SwipeToDeleteBackground extends StatelessWidget {
+/// Wraps [child] in an end-to-start [Dismissible] with haptic threshold
+/// feedback and an expressive pill-shaped red swipe background.
+class SwipeToDelete extends StatefulWidget {
+  const new({
+    required this.dismissKey,
+    required this.onDismissed,
+    required this.child,
+    this.enabled = true,
+    this.dismissThreshold = 0.4,
+    this.backgroundColor,
+    super.key,
+  });
+
+  final Key dismissKey;
+  final VoidCallback onDismissed;
+  final Widget child;
+  final bool enabled;
+  final double dismissThreshold;
+  final Color? backgroundColor;
+
+  @override
+  State<SwipeToDelete> createState() => _SwipeToDeleteState();
+}
+
+class _SwipeToDeleteState extends State<SwipeToDelete> {
+  double _dragProgress = 0;
+  bool _hasTriggeredHaptic = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+
+    final isThresholdReached = _dragProgress >= widget.dismissThreshold;
+
+    return Dismissible(
+      key: widget.dismissKey,
+      direction: .endToStart,
+      dismissThresholds: {.endToStart: widget.dismissThreshold},
+      onUpdate: (details) {
+        setState(() => _dragProgress = details.progress);
+
+        if (details.progress >= widget.dismissThreshold &&
+            !_hasTriggeredHaptic) {
+          HapticFeedback.lightImpact();
+          _hasTriggeredHaptic = true;
+        } else if (details.progress < widget.dismissThreshold &&
+            _hasTriggeredHaptic) {
+          _hasTriggeredHaptic = false;
+        }
+      },
+      onDismissed: (_) => widget.onDismissed(),
+      background: _SwipeToDeleteBackground(
+        isThresholdReached: isThresholdReached,
+        dragProgress: _dragProgress,
+        backgroundColor: widget.backgroundColor,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+class _SwipeToDeleteBackground extends StatelessWidget {
   const new({
     required this.isThresholdReached,
     required this.dragProgress,
     this.backgroundColor,
-    super.key,
   });
 
   final bool isThresholdReached;
