@@ -62,7 +62,7 @@ class GitHubApiClient({
     final current = Version.tryParse(currentVersion);
     if (latest == null || current == null) return const UpdateCheckFailed();
 
-    if (latest > current) return UpdateAvailable(releaseUrl: decoded.htmlUrl);
+    if (latest > current) return UpdateAvailable(decoded.htmlUrl);
 
     return const UpToDate();
   }
@@ -75,10 +75,7 @@ class GitHubApiClient({
 }
 
 sealed class const UpdateCheckResult();
-
-final class const UpdateAvailable({required final String releaseUrl})
+final class const UpdateAvailable(final String releaseUrl)
     extends UpdateCheckResult;
-
 final class const UpToDate() extends UpdateCheckResult;
-
 final class const UpdateCheckFailed() extends UpdateCheckResult;
