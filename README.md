@@ -51,6 +51,7 @@ Then run `build_runner` to generate the appropriate accessors.
 * Material 3 Expressive UI
 * Light & Dark theme support
 * Offline-first
+* Multiple list support
 * List management (add, edit, reorder, delete entries)
 * Entry suggestions
 * List sharing (via P2P Nearby Connections or Copy to Clipboard)
@@ -63,9 +64,8 @@ Then run `build_runner` to generate the appropriate accessors.
 * Improve Material 3 Expressive UI/UX
   - Add/Edit entry sheet
   - Edit entries on single tap or double tap
-* Manage multiple lists
 * Collaborative list edition with [Nearby Connections](https://developers.google.com/nearby/connections/overview)
-* In-app updates
+* In-app updates / Check for new versions
 
 ## Credits
 
