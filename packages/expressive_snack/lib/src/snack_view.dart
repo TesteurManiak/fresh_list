@@ -109,6 +109,12 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
     );
   }
 
+  void _onAction() {
+    if (_removing) return;
+    widget.snack.action?.call();
+    dismiss();
+  }
+
   void _onDragStart(DragStartDetails details) {
     // Holding the pill pauses the auto-dismiss countdown.
     _timer?.cancel();
@@ -196,19 +202,28 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
         onVerticalDragUpdate: _onDragUpdate,
         onVerticalDragEnd: _onDragEnd,
         onVerticalDragCancel: () => _settleBack(0),
-        child: _Pill(snack: widget.snack, onTap: dismiss),
+        child: _Pill(
+          snack: widget.snack,
+          onTap: dismiss,
+          onAction: _onAction,
+        ),
       ),
     );
   }
 }
 
 /// The pill itself: an inverse surface stadium with an optional arch
-/// shaped icon chip and the message text.
+/// shaped icon chip, the message text, and an optional action button.
 class _Pill extends StatelessWidget {
-  const new({required this.snack, required this.onTap});
+  const new({
+    required this.snack,
+    required this.onTap,
+    required this.onAction,
+  });
 
   final Snack snack;
   final VoidCallback onTap;
+  final VoidCallback onAction;
 
   /// [MaterialShapes.arch] turned so its dome points to the text start
   /// side, matching the stadium curve of the pill's end. One per text
@@ -229,6 +244,8 @@ class _Pill extends StatelessWidget {
     final ColorScheme cs = ColorScheme.of(context);
     final TextTheme tt = TextTheme.of(context);
     final IconData? icon = snack.icon;
+    final bool hasAction =
+        snack.actionLabel.isNotEmpty && snack.action != null;
     final bool ltr = Directionality.of(context) == TextDirection.ltr;
 
     return Material(
@@ -239,12 +256,15 @@ class _Pill extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          // Both paddings land on the spec's 48dp single line container
-          // height: 8dp around the 32dp chip, or 14dp around the 20dp
-          // body medium line when there is no chip.
-          padding: icon != null
-              ? const EdgeInsetsDirectional.fromSTEB(8, 8, 20, 8)
-              : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          // All combinations land on the spec's 48dp single line container
+          // height: 8dp around the 32dp chip or action button, or 14dp around
+          // the 20dp body medium line when neither is present.
+          padding: EdgeInsetsDirectional.fromSTEB(
+            icon != null ? 8 : 20,
+            (icon != null || hasAction) ? 8 : 14,
+            hasAction ? 8 : 20,
+            (icon != null || hasAction) ? 8 : 14,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -276,6 +296,20 @@ class _Pill extends StatelessWidget {
                   ),
                 ),
               ),
+              if (hasAction) ...[
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: onAction,
+                  style: TextButton.styleFrom(
+                    foregroundColor: cs.inversePrimary,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(snack.actionLabel),
+                ),
+              ],
             ],
           ),
         ),

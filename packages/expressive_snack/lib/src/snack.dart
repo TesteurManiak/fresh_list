@@ -6,6 +6,8 @@ class Snack({
   required final String message,
   required final IconData? icon,
   required final Duration duration,
+  required final String actionLabel,
+  required final VoidCallback? action,
 }) {
   final GlobalKey<SnackViewState> key = GlobalKey();
 }
