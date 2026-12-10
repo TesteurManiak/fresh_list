@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/gen/version.dart';
 import 'package:fresh_list/src/core/constants/consts.dart';
 import 'package:fresh_list/src/core/extensions/http_response_extensions.dart';
-import 'package:fresh_list/src/core/extensions/map_extensions.dart';
+import 'package:fresh_list/src/core/extensions/nullable_extensions.dart';
 import 'package:fresh_list/src/core/models/gh_release_response.dart';
 import 'package:fresh_list/src/core/update_checker/version.dart';
 import 'package:http/http.dart' as http;
@@ -55,7 +55,7 @@ class GitHubApiClient({
 
     if (!response.isSuccessful) return const UpdateCheckFailed();
 
-    final decoded = response.jsonBody()?.decode(GHReleaseResponse.fromJson);
+    final decoded = response.jsonBody()?.let(GHReleaseResponse.fromJson);
     if (decoded == null) return const UpdateCheckFailed();
 
     final latest = Version.tryParse(decoded.tagName);
