@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:fresh_list/gen/assets.gen.dart';
+import 'package:fresh_list/src/core/mixins/hook.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,35 +29,32 @@ class SwipeToDelete extends StatefulWidget {
   State<SwipeToDelete> createState() => _SwipeToDeleteState();
 }
 
-class _SwipeToDeleteState extends State<SwipeToDelete> {
-  double _dragProgress = 0;
-  bool _hasTriggeredHaptic = false;
+class _SwipeToDeleteState extends State<SwipeToDelete> with HookMixin {
+  late final _dragProgress = useValue<double>(0);
+  late final _isThresholdReached = useValue(false);
 
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
-
-    final isThresholdReached = _dragProgress >= widget.dismissThreshold;
 
     return Dismissible(
       key: widget.dismissKey,
       direction: .endToStart,
       dismissThresholds: {.endToStart: widget.dismissThreshold},
       onUpdate: (details) {
-        setState(() => _dragProgress = details.progress);
+        _dragProgress.value = details.progress;
 
-        if (details.progress >= widget.dismissThreshold &&
-            !_hasTriggeredHaptic) {
-          HapticFeedback.lightImpact();
-          _hasTriggeredHaptic = true;
-        } else if (details.progress < widget.dismissThreshold &&
-            _hasTriggeredHaptic) {
-          _hasTriggeredHaptic = false;
+        final thresholdReached = details.progress >= widget.dismissThreshold;
+        if (thresholdReached != _isThresholdReached.value) {
+          _isThresholdReached.value = thresholdReached;
+          if (thresholdReached) {
+            HapticFeedback.lightImpact();
+          }
         }
       },
       onDismissed: (_) => widget.onDismissed(),
       background: _SwipeToDeleteBackground(
-        isThresholdReached: isThresholdReached,
+        isThresholdReached: _isThresholdReached,
         dragProgress: _dragProgress,
         backgroundColor: widget.backgroundColor,
       ),
@@ -71,30 +70,38 @@ class _SwipeToDeleteBackground extends StatelessWidget {
     this.backgroundColor,
   });
 
-  final bool isThresholdReached;
-  final double dragProgress;
+  final ValueListenable<bool> isThresholdReached;
+  final ValueListenable<double> dragProgress;
   final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     final cs = ColorScheme.of(context);
 
-    return Container(
-      alignment: .centerRight,
+    return ColoredBox(
       color: backgroundColor ?? Colors.transparent,
-      child: FractionallySizedBox(
-        widthFactor: dragProgress.clamp(0.0, 1.0),
-        heightFactor: 1,
+      child: Align(
         alignment: .centerRight,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: cs.error,
-              shape: const StadiumBorder(),
-            ),
-            child: Center(
-              child: _DeleteIcon(isThresholdReached: isThresholdReached),
+        child: ValueListenableBuilder<double>(
+          valueListenable: dragProgress,
+          builder: (_, progress, child) {
+            return FractionallySizedBox(
+              widthFactor: progress.clamp(0.0, 1.0),
+              heightFactor: 1,
+              alignment: .centerRight,
+              child: child,
+            );
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: cs.error,
+                shape: const StadiumBorder(),
+              ),
+              child: Center(
+                child: _DeleteIcon(isThresholdReached: isThresholdReached),
+              ),
             ),
           ),
         ),
@@ -106,7 +113,7 @@ class _SwipeToDeleteBackground extends StatelessWidget {
 class _DeleteIcon extends StatefulWidget {
   const new({required this.isThresholdReached});
 
-  final bool isThresholdReached;
+  final ValueListenable<bool> isThresholdReached;
 
   @override
   State<_DeleteIcon> createState() => _DeleteIconState();
@@ -115,6 +122,8 @@ class _DeleteIcon extends StatefulWidget {
 class _DeleteIconState extends State<_DeleteIcon>
     with SingleTickerProviderStateMixin {
   late final AnimationController controller;
+  Color? _lastColor;
+  LottieDelegates? _delegates;
 
   @override
   void initState() {
@@ -123,32 +132,51 @@ class _DeleteIconState extends State<_DeleteIcon>
       vsync: this,
       duration: const Duration(seconds: 2),
     );
+    widget.isThresholdReached.addListener(_onThresholdChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final onError = ColorScheme.of(context).onError;
+    if (_lastColor != onError) {
+      _lastColor = onError;
+      _delegates = LottieDelegates(
+        values: [
+          ValueDelegate.color(['**'], value: onError),
+        ],
+      );
+    }
   }
 
   @override
   void didUpdateWidget(covariant _DeleteIcon oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isThresholdReached) controller.forward();
+    if (oldWidget.isThresholdReached != widget.isThresholdReached) {
+      oldWidget.isThresholdReached.removeListener(_onThresholdChanged);
+      widget.isThresholdReached.addListener(_onThresholdChanged);
+    }
+  }
+
+  void _onThresholdChanged() {
+    if (widget.isThresholdReached.value) {
+      controller.forward();
+    }
   }
 
   @override
   void dispose() {
+    widget.isThresholdReached.removeListener(_onThresholdChanged);
     controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = ColorScheme.of(context);
-
     return AppAssets.lottieTrash.lottie(
       height: 28,
       controller: controller,
-      delegates: LottieDelegates(
-        values: [
-          ValueDelegate.color(['**'], value: cs.onError),
-        ],
-      ),
+      delegates: _delegates,
     );
   }
 }

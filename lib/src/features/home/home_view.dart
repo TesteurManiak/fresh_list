@@ -30,8 +30,6 @@ class _HomeViewState extends ConsumerState<HomeView> with HookMixin {
 
   @override
   Widget build(BuildContext context) {
-    final activeListId = ref.watch(activeListIdNotifierProvider);
-    final groceriesValue = ref.watch(groceryListNotifierProvider);
     final strings = context.strings;
 
     ref.listen(activeListIdNotifierProvider, (_, _) {
@@ -89,70 +87,85 @@ class _HomeViewState extends ConsumerState<HomeView> with HookMixin {
           },
           child: const Icon(Icons.add),
         ),
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          child: KeyedSubtree(
-            key: ValueKey(activeListId),
-            child: groceriesValue.when(
-              skipLoadingOnReload: true,
-              data: (data) {
-                if (data.isEmpty) {
-                  return _CenteredText(strings.empty_grocery_list);
-                }
+        body: _GroceryListBody(scrollController: scrollController),
+      ),
+    );
+  }
+}
 
-                return ReorderableListView.builder(
-                  scrollController: scrollController,
-                  // Clears the FAB (56dp + 16dp margin) and the system bar.
-                  padding: .only(
-                    left: 16,
-                    right: 16,
-                    bottom: BottomPadding.of(context) + 72,
-                  ),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  proxyDecorator: (child, index, animation) {
-                    final item = data[index];
-                    return proxyDecorator(
-                      child,
-                      index,
-                      animation,
-                      GroceryTile.radiusFor(index, data.length, item.completed),
-                    );
-                  },
-                  itemBuilder: (_, i) {
-                    final g = data[i];
-                    return GroceryTile(
-                      g,
-                      key: Key('Reorderable-${g.id}'),
-                      borderRadius: GroceryTile.radiusFor(
-                        i,
-                        data.length,
-                        g.completed,
-                      ),
-                    );
-                  },
-                  itemCount: data.length,
-                  onReorderStart: (_) => HapticsHelper.medium(),
-                  onReorderEnd: (_) => HapticsHelper.light(),
-                  onReorderItem: (oldIndex, newIndex) => ref
-                      .read(groceryListNotifierProvider.notifier)
-                      .reorder(oldIndex, newIndex),
+class _GroceryListBody extends ConsumerWidget {
+  const new({required this.scrollController});
+
+  final ScrollController scrollController;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activeListId = ref.watch(activeListIdNotifierProvider);
+    final groceriesValue = ref.watch(groceryListNotifierProvider);
+    final strings = context.strings;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: KeyedSubtree(
+        key: ValueKey(activeListId),
+        child: groceriesValue.when(
+          skipLoadingOnReload: true,
+          data: (data) {
+            if (data.isEmpty) {
+              return _CenteredText(strings.empty_grocery_list);
+            }
+
+            return ReorderableListView.builder(
+              scrollController: scrollController,
+              // Clears the FAB (56dp + 16dp margin) and the system bar.
+              padding: .only(
+                left: 16,
+                right: 16,
+                bottom: BottomPadding.of(context) + 72,
+              ),
+              physics: const AlwaysScrollableScrollPhysics(),
+              proxyDecorator: (child, index, animation) {
+                final item = data[index];
+                return _proxyDecorator(
+                  child,
+                  index,
+                  animation,
+                  GroceryTile.radiusFor(index, data.length, item.completed),
                 );
               },
-              error: (e, s) {
-                log(e.toString(), error: e, stackTrace: s);
-                return _CenteredText(strings.generic_error);
+              itemBuilder: (_, i) {
+                final g = data[i];
+                return GroceryTile(
+                  g,
+                  key: Key('Reorderable-${g.id}'),
+                  borderRadius: GroceryTile.radiusFor(
+                    i,
+                    data.length,
+                    g.completed,
+                  ),
+                );
               },
-              loading: () => Center(child: LoadingIndicator()),
-            ),
-          ),
+              itemCount: data.length,
+              onReorderStart: (_) => HapticsHelper.medium(),
+              onReorderEnd: (_) => HapticsHelper.light(),
+              onReorderItem: (oldIndex, newIndex) => ref
+                  .read(groceryListNotifierProvider.notifier)
+                  .reorder(oldIndex, newIndex),
+            );
+          },
+          error: (e, s) {
+            log(e.toString(), error: e, stackTrace: s);
+            return _CenteredText(strings.generic_error);
+          },
+          loading: () => Center(child: LoadingIndicator()),
         ),
       ),
     );
   }
 
-  Widget proxyDecorator(
+  Widget _proxyDecorator(
     Widget child,
     int index,
     Animation<double> animation,

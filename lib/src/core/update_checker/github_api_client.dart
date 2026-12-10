@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' as io;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/gen/version.dart';
@@ -31,9 +32,9 @@ class GitHubApiClient({
 
   Map<String, String> _buildHeader() {
     return {
-      'Accept': 'application/vnd.github+json',
+      io.HttpHeaders.acceptHeader: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': '${AppConstants.appName}/$currentVersion',
+      io.HttpHeaders.userAgentHeader: '${AppConstants.appName}/$currentVersion',
     };
   }
 

@@ -28,11 +28,12 @@ Future<void> main({List<Override> overrides = const []}) async {
 
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
-  try {
-    await _init();
+  ErrorWidget.builder = (details) => AppErrorPage(details: details);
 
+  try {
     final container = ProviderContainer(overrides: overrides);
     await Future.wait([
+      _precacheFonts(),
       container.read(localeNotifierProvider.notifier).init(),
       container.read(themeNotifierProvider.notifier).init(),
       container.read(dynamicColorNotifierProvider.notifier).init(),
@@ -50,12 +51,6 @@ Future<void> main({List<Override> overrides = const []}) async {
   } finally {
     FlutterNativeSplash.remove();
   }
-}
-
-Future<void> _init() async {
-  ErrorWidget.builder = (details) => AppErrorPage(details: details);
-
-  await _precacheFonts();
 }
 
 Future<void> _precacheFonts() async {

@@ -11,24 +11,32 @@ import 'package:fresh_list/src/core/theme/theme_notifier.dart';
 import 'package:fresh_list/src/router/router.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _appThemesProvider = Provider<({ThemeData light, ThemeData dark})>((ref) {
+  final preset = ref.watch(colorPresetNotifierProvider);
+  final dynamicScheme = preset == .dynamic
+      ? ref.watch(dynamicColorNotifierProvider)
+      : null;
+
+  final seedColor = preset.color ?? AppTheme.fallbackSeedColor;
+  final ColorScheme lightScheme = dynamicScheme != null
+      ? dynamicScheme.light
+      : .fromSeed(seedColor: seedColor);
+  final ColorScheme darkScheme = dynamicScheme != null
+      ? dynamicScheme.dark
+      : .fromSeed(seedColor: seedColor, brightness: .dark);
+
+  return (
+    light: AppTheme.fromColorScheme(lightScheme),
+    dark: AppTheme.fromColorScheme(darkScheme),
+  );
+});
+
 class App extends ConsumerWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dynamicScheme = ref.watch(dynamicColorNotifierProvider);
-    final preset = ref.watch(colorPresetNotifierProvider);
-
-    final seedColor = preset.color ?? AppTheme.fallbackSeedColor;
-    final ColorScheme lightScheme = dynamicScheme != null && preset == .dynamic
-        ? dynamicScheme.light
-        : .fromSeed(seedColor: seedColor);
-    final ColorScheme darkScheme = dynamicScheme != null && preset == .dynamic
-        ? dynamicScheme.dark
-        : .fromSeed(seedColor: seedColor, brightness: .dark);
-
-    final lightTheme = AppTheme.fromColorScheme(lightScheme);
-    final darkTheme = AppTheme.fromColorScheme(darkScheme);
+    final themes = ref.watch(_appThemesProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
@@ -38,8 +46,8 @@ class App extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: ref.watch(localeNotifierProvider),
-      theme: lightTheme,
-      darkTheme: darkTheme,
+      theme: themes.light,
+      darkTheme: themes.dark,
       themeMode: ref.watch(themeNotifierProvider),
       scrollBehavior: const AlwaysScrollbarBehavior(),
       routerConfig: ref.watch(routerProvider(kDebugMode)),
