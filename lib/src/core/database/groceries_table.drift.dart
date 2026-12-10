@@ -6,7 +6,7 @@ import 'package:fresh_list/src/core/database/groceries_table.dart' as i2;
 
 i0.Index get groceryIndex => i0.Index(
   'grocery_index',
-  'CREATE INDEX grocery_index ON groceries_table ("order")',
+  'CREATE INDEX grocery_index ON groceries_table (list_id, "order")',
 );
 
 class $GroceriesTableTable extends i2.GroceriesTable

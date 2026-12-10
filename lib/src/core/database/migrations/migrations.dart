@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:fresh_list/src/core/constants/consts.dart';
 import 'package:fresh_list/src/core/database/database.dart';
+import 'package:fresh_list/src/core/database/groceries_table.drift.dart';
 import 'package:fresh_list/src/core/database/shopping_lists_table.drift.dart';
 
 class AppMigrationStrategy(final AppDatabase db) extends MigrationStrategy {
@@ -32,6 +33,7 @@ class AppMigrationStrategy(final AppDatabase db) extends MigrationStrategy {
 
     if (from < 2) await migrateV1ToV2();
     if (from < 3) await migrateV2ToV3(m);
+    if (from < 4) await migrateV3ToV4(m);
   }
 
   Future<void> migrateV1ToV2() {
@@ -67,6 +69,11 @@ class AppMigrationStrategy(final AppDatabase db) extends MigrationStrategy {
         newColumns: [db.groceriesTable.createdAt],
       ),
     );
+  }
+
+  Future<void> migrateV3ToV4(Migrator m) async {
+    await db.customStatement('DROP INDEX IF EXISTS grocery_index');
+    await m.createIndex(groceryIndex);
   }
 
   Future<void> _beforeOpen(OpeningDetails details) async {

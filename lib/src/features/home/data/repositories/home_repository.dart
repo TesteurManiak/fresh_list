@@ -15,6 +15,12 @@ class const HomeRepository({
     await localDataSource.addRecentSearch(grocery.name);
   }
 
+  Future<void> addGroceries(List<Grocery> groceries) async {
+    if (groceries.isEmpty) return;
+    await localDataSource.addGroceries(groceries);
+    await localDataSource.addRecentSearches(groceries.map((g) => g.name));
+  }
+
   Future<void> updateGrocery(Grocery grocery) async {
     await localDataSource.updateGrocery(grocery);
     await localDataSource.addRecentSearch(grocery.name);

@@ -180,6 +180,18 @@ class const HomeLocalDataSource({
       .into(db.groceriesTable)
       .insert(grocery.toInsertCompanion(createdAt: clock.now()));
 
+  Future<void> addGroceries(List<Grocery> groceries) async {
+    if (groceries.isEmpty) return;
+
+    final now = clock.now();
+    await db.batch((batch) {
+      batch.insertAll(db.groceriesTable, [
+        for (final grocery in groceries)
+          grocery.toInsertCompanion(createdAt: now),
+      ]);
+    });
+  }
+
   Future<void> deleteGrocery({
     required int id,
     required GroceryListId listId,
@@ -218,6 +230,19 @@ class const HomeLocalDataSource({
         );
   }
 
+  Future<void> addRecentSearches(Iterable<String> queries) async {
+    final unique = queries.toSet();
+    if (unique.isEmpty) return;
+
+    final now = clock.now();
+    await db.batch((batch) {
+      batch.insertAllOnConflictUpdate(db.recentSearchesTable, [
+        for (final query in unique)
+          RecentSearchesTableCompanion.insert(query: query, timestamp: now),
+      ]);
+    });
+  }
+
   Future<void> deleteRecentSearch(String query) async {
     await (db.delete(
       db.recentSearchesTable,
@@ -225,28 +250,55 @@ class const HomeLocalDataSource({
   }
 
   Future<void> mergeRemoteItems(List<Grocery> incoming) async {
-    await db.transaction(() async {
-      for (final remote in incoming) {
-        final local = await (db.select(
-          db.groceriesTable,
-        )..where((g) => g.id.equals(remote.id))).getSingleOrNull();
+    if (incoming.isEmpty) return;
 
+    // Deduplicate incoming items by id, keeping the latest edit.
+    final latestIncoming = <int, Grocery>{};
+    for (final remote in incoming) {
+      final prev = latestIncoming[remote.id];
+      if (prev == null || remote.updatedAt > prev.updatedAt) {
+        latestIncoming[remote.id] = remote;
+      }
+    }
+
+    await db.transaction(() async {
+      final existingRows = await (db.select(
+        db.groceriesTable,
+      )..where((g) => g.id.isIn(latestIncoming.keys))).get();
+      final localById = {for (final row in existingRows) row.id: row};
+
+      final toInsert = <GroceriesTableCompanion>[];
+      final toUpdate = <(int, GroceriesTableCompanion)>[];
+
+      for (final remote in latestIncoming.values) {
+        final local = localById[remote.id];
         // Insert if unseen, or overwrite only if the incoming edit is newer
         if (local == null) {
-          await db
-              .into(db.groceriesTable)
-              .insert(
-                remote.toInsertCompanion(
-                  id: Value(remote.id),
-                  createdAt: remote.updatedAt,
-                ),
-              );
+          toInsert.add(
+            remote.toInsertCompanion(
+              id: Value(remote.id),
+              createdAt: remote.updatedAt,
+            ),
+          );
         } else if (remote.updatedAt > local.updatedAt) {
-          await (db.update(db.groceriesTable)
-                ..where((g) => g.id.equals(remote.id)))
-              .write(remote.toUpdateCompanion());
+          toUpdate.add((remote.id, remote.toUpdateCompanion()));
         }
       }
+
+      if (toInsert.isEmpty && toUpdate.isEmpty) return;
+
+      await db.batch((batch) {
+        if (toInsert.isNotEmpty) {
+          batch.insertAll(db.groceriesTable, toInsert);
+        }
+        for (final (id, companion) in toUpdate) {
+          batch.update(
+            db.groceriesTable,
+            companion,
+            where: (g) => g.id.equals(id),
+          );
+        }
+      });
     });
   }
 }

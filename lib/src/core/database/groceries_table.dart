@@ -5,7 +5,7 @@ import 'package:fresh_list/src/core/database/shopping_lists_table.dart';
 import 'package:fresh_list/src/core/models/grocery.dart';
 import 'package:fresh_list/src/core/models/id.dart';
 
-@TableIndex(name: 'grocery_index', columns: {#order})
+@TableIndex(name: 'grocery_index', columns: {#listId, #order})
 class GroceriesTable extends Table with Audit {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get listId =>
