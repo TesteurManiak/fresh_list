@@ -112,8 +112,8 @@ $GHUserCopyWith<$Res> get author {
 
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(fieldRename: .snake)
 class _GHReleaseResponse implements GHReleaseResponse {
   const _GHReleaseResponse({required this.url, required this.assetsUrl, required this.uploadUrl, required this.htmlUrl, required this.id, required this.author, required this.nodeId, required this.tagName, required this.targetCommitish, required this.draft, required this.prerelease, required this.createdAt, required  List<GHReleaseAsset> assets, this.name, this.immutable, this.updatedAt, this.publishedAt, this.tarballUrl, this.zipballUrl, this.body, this.mentionsCount}): _assets = assets;
   factory _GHReleaseResponse.fromJson(Map<String, dynamic> json) => _$GHReleaseResponseFromJson(json);
