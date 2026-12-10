@@ -1,3 +1,4 @@
 **/gen/** linguist-generated=true
 *.g.dart linguist-generated=true
 *.freezed.dart linguist-generated=true
+*.drift.dart linguist-generated=true

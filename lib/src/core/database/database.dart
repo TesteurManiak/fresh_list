@@ -18,7 +18,7 @@ class AppDatabase extends $AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => AppMigrationStrategy(this);

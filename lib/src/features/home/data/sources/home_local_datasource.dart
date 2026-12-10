@@ -27,7 +27,8 @@ class const HomeLocalDataSource({
   required final Clock clock,
 }) {
   Stream<GroceryList?> watchShoppingList(GroceryListId id) {
-    return (db.select(db.shoppingListsTable)..where((l) => l.id.equals(id)))
+    return (db.select(db.shoppingListsTable)
+          ..where((l) => l.id.equals(id) & l.deletedAt.isNull()))
         .watchSingleOrNull()
         .map((l) => l?.toEntity());
   }
@@ -43,6 +44,7 @@ class const HomeLocalDataSource({
               useColumns: false,
             ),
           ])
+          ..where(db.shoppingListsTable.deletedAt.isNull())
           ..addColumns([itemCount])
           ..groupBy([db.shoppingListsTable.id])
           ..orderBy([OrderingTerm.asc(db.shoppingListsTable.id)]);
@@ -58,32 +60,39 @@ class const HomeLocalDataSource({
   }
 
   Future<GroceryListId> createShoppingList(String name) async {
+    final now = clock.now();
     final id = await db
         .into(db.shoppingListsTable)
-        .insert(ShoppingListsTableCompanion.insert(name: name));
+        .insert(
+          ShoppingListsTableCompanion.insert(
+            name: name,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
     return GroceryListId(id);
   }
 
   Future<void> renameShoppingList(GroceryListId id, String name) async {
-    await db
-        .into(db.shoppingListsTable)
-        .insertOnConflictUpdate(ShoppingListsTableData(id: id, name: name));
+    await (db.update(db.shoppingListsTable)..where((l) => l.id.equals(id)))
+        .write(
+          ShoppingListsTableCompanion(
+            name: Value(name),
+            updatedAt: Value(clock.now()),
+          ),
+        );
   }
 
   Future<void> deleteShoppingList(GroceryListId id) async {
-    await db.transaction(() async {
-      await (db.delete(
-        db.groceriesTable,
-      )..where((g) => g.listId.equals(id))).go();
-      await (db.delete(
-        db.shoppingListsTable,
-      )..where((l) => l.id.equals(id))).go();
-    });
+    await (db.delete(
+      db.shoppingListsTable,
+    )..where((l) => l.id.equals(id))).go();
   }
 
   Future<GroceryListId?> getFirstShoppingListId() async {
     final row =
         await (db.select(db.shoppingListsTable)
+              ..where((l) => l.deletedAt.isNull())
               ..orderBy([(t) => OrderingTerm.asc(t.id)])
               ..limit(1))
             .getSingleOrNull();
@@ -108,11 +117,15 @@ class const HomeLocalDataSource({
   }
 
   Future<int> updateGrocery(Grocery grocery) =>
-      db.into(db.groceriesTable).insertOnConflictUpdate(grocery.toModel());
+      (db.update(db.groceriesTable)..where((g) => g.id.equals(grocery.id)))
+          .write(grocery.toUpdateCompanion());
 
   Future<void> setGroceryCompleted(int id, {required bool completed}) async {
     await (db.update(db.groceriesTable)..where((g) => g.id.equals(id))).write(
-      GroceriesTableCompanion(completed: Value(completed)),
+      GroceriesTableCompanion(
+        completed: Value(completed),
+        updatedAt: Value(clock.now()),
+      ),
     );
   }
 
@@ -163,8 +176,9 @@ class const HomeLocalDataSource({
     });
   }
 
-  Future<int> addGrocery(Grocery grocery) =>
-      db.into(db.groceriesTable).insert(grocery.insert());
+  Future<int> addGrocery(Grocery grocery) => db
+      .into(db.groceriesTable)
+      .insert(grocery.toInsertCompanion(createdAt: clock.now()));
 
   Future<void> deleteGrocery({
     required int id,
@@ -218,10 +232,19 @@ class const HomeLocalDataSource({
         )..where((g) => g.id.equals(remote.id))).getSingleOrNull();
 
         // Insert if unseen, or overwrite only if the incoming edit is newer
-        if (local == null || remote.updatedAt > local.updatedAt) {
+        if (local == null) {
           await db
               .into(db.groceriesTable)
-              .insertOnConflictUpdate(remote.toModel());
+              .insert(
+                remote.toInsertCompanion(
+                  id: Value(remote.id),
+                  createdAt: remote.updatedAt,
+                ),
+              );
+        } else if (remote.updatedAt > local.updatedAt) {
+          await (db.update(db.groceriesTable)
+                ..where((g) => g.id.equals(remote.id)))
+              .write(remote.toUpdateCompanion());
         }
       }
     });
@@ -229,24 +252,28 @@ class const HomeLocalDataSource({
 }
 
 extension on Grocery {
-  GroceriesTableCompanion insert() {
+  GroceriesTableCompanion toInsertCompanion({
+    required DateTime createdAt,
+    Value<int> id = const Value.absent(),
+  }) {
     return GroceriesTableCompanion.insert(
-      listId: listId,
-      order: order,
-      name: name,
-      completed: completed,
-      updatedAt: updatedAt,
-    );
-  }
-
-  GroceriesTableData toModel() {
-    return GroceriesTableData(
       id: id,
       listId: listId,
       order: order,
       name: name,
       completed: completed,
+      createdAt: createdAt,
       updatedAt: updatedAt,
+    );
+  }
+
+  GroceriesTableCompanion toUpdateCompanion() {
+    return GroceriesTableCompanion(
+      listId: Value(listId),
+      order: Value(order),
+      name: Value(name),
+      completed: Value(completed),
+      updatedAt: Value(updatedAt),
     );
   }
 }
