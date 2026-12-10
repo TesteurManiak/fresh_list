@@ -375,6 +375,12 @@ abstract class AppLocalizations {
   /// **'À propos'**
   String get settings_about_title;
 
+  /// No description provided for @settings_check_for_updates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier les mises à jour'**
+  String get settings_check_for_updates;
+
   /// No description provided for @settings_color_title.
   ///
   /// In fr, this message translates to:

@@ -191,6 +191,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_about_title => 'À propos';
 
   @override
+  String get settings_check_for_updates => 'Vérifier les mises à jour';
+
+  @override
   String get settings_color_title => 'Style de couleur';
 
   @override

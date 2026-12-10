@@ -12,6 +12,8 @@ import 'package:fresh_list/src/core/theme/theme_notifier.dart';
 import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/core/widgets/app_icon.dart';
 import 'package:fresh_list/src/core/widgets/bottom_padding.dart';
+import 'package:fresh_list/src/core/widgets/coming_soon_snack.dart';
+import 'package:fresh_list/src/features/settings/notifiers/update_notifier.dart';
 import 'package:fresh_list/src/features/settings/widgets/color_preset_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/language_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/menu_section.dart';
@@ -20,19 +22,21 @@ import 'package:fresh_list/src/features/settings/widgets/no_mail_app_snack.dart'
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsView extends StatefulWidget {
+class SettingsView extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  State<SettingsView> createState() => _SettingsViewState();
+  ConsumerState<SettingsView> createState() => _SettingsViewState();
 }
 
-class _SettingsViewState extends State<SettingsView> {
+class _SettingsViewState extends ConsumerState<SettingsView> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
     final cs = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
+
+    final canCheckForUpdates = ref.watch(canCheckForUpdatesProvider);
 
     return Scaffold(
       appBar: AppBar(),
@@ -127,6 +131,12 @@ class _SettingsViewState extends State<SettingsView> {
                 title: strings.settings_report_issue,
                 onTap: () => contactSupport(strings),
               ),
+              if (canCheckForUpdates)
+                MenuTile(
+                  icon: Icons.update_outlined,
+                  title: strings.settings_check_for_updates,
+                  onTap: () => const ComingSoonSnack().show(context),
+                ),
             ],
           ),
           const SizedBox(height: 64),

@@ -190,6 +190,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_about_title => 'About';
 
   @override
+  String get settings_check_for_updates => 'Check for updates';
+
+  @override
   String get settings_color_title => 'Color style';
 
   @override
