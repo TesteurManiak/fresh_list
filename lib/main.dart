@@ -20,11 +20,16 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 
-Future<void> main({List<Override> overrides = const []}) async {
-  final binding = kDebugMode
-      ? MarionetteBinding.ensureInitialized()
-      : WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: binding);
+Future<void> main({
+  List<Override> overrides = const [],
+  WidgetsBinding? binding,
+}) async {
+  final effectiveBinding =
+      binding ??
+      (kDebugMode
+          ? MarionetteBinding.ensureInitialized()
+          : WidgetsFlutterBinding.ensureInitialized());
+  FlutterNativeSplash.preserve(widgetsBinding: effectiveBinding);
 
   GoRouter.optionURLReflectsImperativeAPIs = true;
 

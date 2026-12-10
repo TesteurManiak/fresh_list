@@ -13,6 +13,7 @@ Future<void> main() async {
   enableFlutterDriverExtension();
   WidgetsApp.debugAllowBannerOverride = false;
   await app.main(
+    binding: WidgetsBinding.instance,
     overrides: [
       localeNotifierProvider.overrideWith(_EnglishLocaleController.new),
       themeNotifierProvider.overrideWith(_LightThemeController.new),
