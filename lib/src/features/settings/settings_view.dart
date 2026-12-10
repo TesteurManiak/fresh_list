@@ -13,7 +13,6 @@ import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/core/widgets/app_icon.dart';
 import 'package:fresh_list/src/core/widgets/bottom_padding.dart';
 import 'package:fresh_list/src/core/widgets/coming_soon_snack.dart';
-import 'package:fresh_list/src/features/settings/notifiers/update_notifier.dart';
 import 'package:fresh_list/src/features/settings/widgets/color_preset_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/language_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/menu_section.dart';
@@ -35,8 +34,6 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final strings = context.strings;
     final cs = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
-
-    final canCheckForUpdates = ref.watch(canCheckForUpdatesProvider);
 
     return Scaffold(
       appBar: AppBar(),
@@ -131,7 +128,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 title: strings.settings_report_issue,
                 onTap: () => contactSupport(strings),
               ),
-              if (canCheckForUpdates)
+              if (EnvVariables.enableUpdateCheck)
                 MenuTile(
                   icon: Icons.update_outlined,
                   title: strings.settings_check_for_updates,
