@@ -26,4 +26,17 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
     recentSearchesTable,
     i2.groceryIndex,
   ];
+  @override
+  i0.StreamQueryUpdateRules get streamUpdateRules =>
+      const i0.StreamQueryUpdateRules([
+        i0.WritePropagation(
+          on: i0.TableUpdateQuery.onTableName(
+            'shopping_lists_table',
+            limitUpdateKind: i0.UpdateKind.delete,
+          ),
+          result: [
+            i0.TableUpdate('groceries_table', kind: i0.UpdateKind.delete),
+          ],
+        ),
+      ]);
 }
