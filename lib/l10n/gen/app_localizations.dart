@@ -339,11 +339,23 @@ abstract class AppLocalizations {
   /// **'Nouvelle liste'**
   String get new_list;
 
+  /// No description provided for @new_release_available.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une nouvelle version est disponible !'**
+  String get new_release_available;
+
   /// No description provided for @no_mail_app.
   ///
   /// In fr, this message translates to:
   /// **'Écrivez à {email}'**
   String no_mail_app(String email);
+
+  /// No description provided for @no_updates_available.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune mise à jour disponible'**
+  String get no_updates_available;
 
   /// No description provided for @product_name.
   ///
@@ -566,6 +578,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Système'**
   String get theme_mode_system;
+
+  /// No description provided for @update.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get update;
 }
 
 class _AppLocalizationsDelegate

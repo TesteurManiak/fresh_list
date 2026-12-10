@@ -20,6 +20,8 @@ void showExpressiveSnack({
   required BuildContext context,
   required String message,
   IconData? icon,
+  String actionLabel = '',
+  VoidCallback? action,
   // Spec: snackbars stay visible 4-10 seconds.
   Duration duration = const Duration(seconds: 4),
 }) {
@@ -49,7 +51,13 @@ void showExpressiveSnack({
   }
 
   SnackOverlay.add(
-    Snack(message: message, icon: icon, duration: duration),
+    Snack(
+      message: message,
+      icon: icon,
+      duration: duration,
+      actionLabel: actionLabel,
+      action: action,
+    ),
     overlay,
   );
 }

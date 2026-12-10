@@ -11,7 +11,7 @@ import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dar
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../helpers/testable_app.dart';
+import '../../../../test_utils/testable_app.dart';
 
 void main() {
   late AppDatabase db;
@@ -47,7 +47,9 @@ void main() {
     expect(find.text(AppConstants.appName), findsOneWidget);
 
     // Add an item to the default list.
-    await container.read(groceryListNotifierProvider.notifier).createGrocery(
+    await container
+        .read(groceryListNotifierProvider.notifier)
+        .createGrocery(
           Grocery(
             id: const GroceryId(0),
             name: 'Milk',

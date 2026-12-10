@@ -17,7 +17,7 @@ class SnackStack extends StatelessWidget {
           // The keyboard reports through viewInsets, which SafeArea does
           // not cover. Without this a snack shown while typing hides
           // behind the keyboard.
-          padding: EdgeInsets.fromLTRB(
+          padding: .fromLTRB(
             16,
             0,
             16,
@@ -37,8 +37,8 @@ class SnackStack extends StatelessWidget {
               };
 
               return Stack(
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
+                alignment: .bottomCenter,
+                clipBehavior: .none,
                 children: [
                   for (final Snack snack in snacks)
                     SnackView(

@@ -9,15 +9,18 @@ import 'package:fresh_list/src/core/extensions/build_context_extensions.dart';
 import 'package:fresh_list/src/core/localization/locale_notifier.dart';
 import 'package:fresh_list/src/core/theme/color_preset_notifier.dart';
 import 'package:fresh_list/src/core/theme/theme_notifier.dart';
+import 'package:fresh_list/src/core/update_checker/github_api_client.dart';
 import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/core/widgets/app_icon.dart';
 import 'package:fresh_list/src/core/widgets/bottom_padding.dart';
-import 'package:fresh_list/src/core/widgets/coming_soon_snack.dart';
+import 'package:fresh_list/src/core/widgets/generic_error_snack.dart';
 import 'package:fresh_list/src/features/settings/widgets/color_preset_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/language_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/menu_section.dart';
 import 'package:fresh_list/src/features/settings/widgets/menu_tile.dart';
+import 'package:fresh_list/src/features/settings/widgets/new_release_snack.dart';
 import 'package:fresh_list/src/features/settings/widgets/no_mail_app_snack.dart';
+import 'package:fresh_list/src/features/settings/widgets/no_updates_snack.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +32,8 @@ class SettingsView extends ConsumerStatefulWidget {
 }
 
 class _SettingsViewState extends ConsumerState<SettingsView> {
+  bool _isCheckingForUpdates = false;
+
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
@@ -132,7 +137,13 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 MenuTile(
                   icon: Icons.update_outlined,
                   title: strings.settings_check_for_updates,
-                  onTap: () => const ComingSoonSnack().show(context),
+                  trailing: _isCheckingForUpdates
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : null,
+                  onTap: _isCheckingForUpdates ? null : _checkForUpdates,
                 ),
             ],
           ),
@@ -164,6 +175,29 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         ],
       ),
     );
+  }
+
+  Future<void> _checkForUpdates() async {
+    if (_isCheckingForUpdates) return;
+    setState(() => _isCheckingForUpdates = true);
+
+    try {
+      final result = await ref.read(gitHubApiClientProvider).checkForUpdate();
+      if (!mounted) return;
+
+      switch (result) {
+        case UpdateAvailable(:final releaseUrl):
+          NewReleaseSnack(releaseUrl: releaseUrl).show(context);
+        case UpToDate():
+          const NoUpdatesSnack().show(context);
+        case UpdateCheckFailed():
+          const GenericErrorSnack().show(context);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isCheckingForUpdates = false);
+      }
+    }
   }
 
   Future<void> contactSupport(AppLocalizations strings) async {

@@ -90,6 +90,7 @@
     "nearby_share_grocery_list": "Share Grocery List",
     "nearby_transfer_unavailable": "List transfer is not available yet.",
     "new_list": "New list",
+    "new_release_available": "A new release is available!",
     "no_mail_app": "No mail app. Write to {email}",
     "@no_mail_app": {
         "placeholders": {
@@ -98,6 +99,7 @@
             }
         }
     },
+    "no_updates_available": "No updates available",
     "product_name": "Product name",
     "quick_action_delete": "Delete",
     "quick_action_edit": "Edit",
@@ -134,5 +136,6 @@
     "switch_list_tooltip": "Switch list",
     "theme_mode_dark": "Dark",
     "theme_mode_light": "Light",
-    "theme_mode_system": "System"
+    "theme_mode_system": "System",
+    "update": "Update"
 }

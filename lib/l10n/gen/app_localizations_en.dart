@@ -170,9 +170,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get new_list => 'New list';
 
   @override
+  String get new_release_available => 'A new release is available!';
+
+  @override
   String no_mail_app(String email) {
     return 'No mail app. Write to $email';
   }
+
+  @override
+  String get no_updates_available => 'No updates available';
 
   @override
   String get product_name => 'Product name';
@@ -284,4 +290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get theme_mode_system => 'System';
+
+  @override
+  String get update => 'Update';
 }
