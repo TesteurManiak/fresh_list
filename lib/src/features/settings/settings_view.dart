@@ -14,6 +14,7 @@ import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/core/widgets/app_icon.dart';
 import 'package:fresh_list/src/core/widgets/bottom_padding.dart';
 import 'package:fresh_list/src/core/widgets/generic_error_snack.dart';
+import 'package:fresh_list/src/features/home/widgets/import_list_bottom_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/color_preset_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/language_sheet.dart';
 import 'package:fresh_list/src/features/settings/widgets/menu_section.dart';
@@ -121,6 +122,17 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                     },
                   );
                 },
+              ),
+            ],
+          ),
+          const SizedBox(height: 32),
+          MenuSection(
+            label: strings.settings_data_title,
+            children: [
+              MenuTile(
+                icon: Icons.file_download_outlined,
+                title: strings.settings_import_list,
+                onTap: () => ImportListBottomSheet.showAndImport(context),
               ),
             ],
           ),

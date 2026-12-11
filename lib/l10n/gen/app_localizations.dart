@@ -189,6 +189,42 @@ abstract class AppLocalizations {
   /// **'Une erreur s\'est produite. Veuillez réessayer plus tard.'**
   String get generic_error;
 
+  /// No description provided for @import_action.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer'**
+  String get import_action;
+
+  /// No description provided for @import_clipboard_empty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le presse-papiers est vide'**
+  String get import_clipboard_empty;
+
+  /// No description provided for @import_detected_count.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun article détecté} one{1 article prêt à importer} other{{count} articles prêts à importer}}'**
+  String import_detected_count(int count);
+
+  /// No description provided for @import_list_hint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez les articles, un par ligne…'**
+  String get import_list_hint;
+
+  /// No description provided for @import_list_title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer une liste'**
+  String get import_list_title;
+
+  /// No description provided for @import_paste_clipboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coller'**
+  String get import_paste_clipboard;
+
   /// No description provided for @item_edited.
   ///
   /// In fr, this message translates to:
@@ -398,6 +434,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Style de couleur'**
   String get settings_color_title;
+
+  /// No description provided for @settings_data_title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données'**
+  String get settings_data_title;
+
+  /// No description provided for @settings_import_list.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer une liste'**
+  String get settings_import_list;
 
   /// No description provided for @settings_language_title.
   ///
