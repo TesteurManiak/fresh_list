@@ -11,7 +11,7 @@ class MainActivity : FlutterActivity(), SharedTextHostApi {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        pendingSharedText = extractSharedText(intent)
+        pendingSharedText = consumeSharedText(intent)
         hostRegistrar.register(this, flutterEngine)
     }
 
@@ -29,7 +29,7 @@ class MainActivity : FlutterActivity(), SharedTextHostApi {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val text = extractSharedText(intent) ?: return
+        val text = consumeSharedText(intent) ?: return
         val api = flutterEngine?.let { flutterRegistrar.getInstance(it) }
         if (api != null) {
             api.onSharedText(text)
@@ -38,9 +38,14 @@ class MainActivity : FlutterActivity(), SharedTextHostApi {
         }
     }
 
-    private fun extractSharedText(intent: Intent?): String? {
-        if (intent?.action != Intent.ACTION_SEND) return null
+    private fun consumeSharedText(intent: Intent?): String? {
+        if (intent == null) return null
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null
+        if (intent.action != Intent.ACTION_SEND) return null
         if (intent.type?.startsWith("text/") != true) return null
-        return intent.getStringExtra(Intent.EXTRA_TEXT)
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        intent.action = null
+        return text
     }
 }
