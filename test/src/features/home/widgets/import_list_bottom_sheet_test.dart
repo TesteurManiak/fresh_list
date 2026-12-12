@@ -2,13 +2,16 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fresh_list/l10n/gen/app_localizations.dart';
 import 'package:fresh_list/src/core/database/database.dart';
 import 'package:fresh_list/src/core/models/grocery.dart';
 import 'package:fresh_list/src/core/sharing/shared_text_receiver.dart';
 import 'package:fresh_list/src/features/home/home_view.dart';
 import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
+import 'package:fresh_list/src/features/home/widgets/shared_text_listener.dart';
 import 'package:fresh_list/src/features/settings/settings_view.dart';
+import 'package:fresh_list/src/router/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -114,7 +117,10 @@ void main() {
     await container.read(activeListIdNotifierProvider.notifier).init();
 
     await tester.pumpWidget(
-      TestableApp(container: container, child: const HomeView()),
+      TestableApp(
+        container: container,
+        child: const SharedTextListener(child: HomeView()),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -153,4 +159,106 @@ void main() {
     expect(find.text('Bread'), findsOneWidget);
     expect(find.text('Butter'), findsOneWidget);
   });
+
+  testWidgets(
+    'presents a second share that arrives while the import sheet is open',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      await container.read(activeListIdNotifierProvider.notifier).init();
+
+      await tester.pumpWidget(
+        TestableApp(
+          container: container,
+          child: const SharedTextListener(child: HomeView()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // First share opens the sheet.
+      container.read(sharedTextProvider.notifier).state = 'Apples';
+      await tester.pumpAndSettle();
+      expect(find.text('1 item ready to import'), findsOneWidget);
+
+      // Second share arrives while the first sheet is still open.
+      container.read(sharedTextProvider.notifier).state = 'Bananas\nOranges';
+      await tester.pump();
+
+      // Dismiss the first sheet without importing.
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+
+      // The queued second share opens immediately afterwards.
+      expect(find.text('Import list'), findsOneWidget);
+      expect(find.text('2 items ready to import'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Import'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('2 items added'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Bananas'), findsOneWidget);
+      expect(find.text('Oranges'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'opens import sheet on top of SettingsView via root router shell',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      await container.read(activeListIdNotifierProvider.notifier).init();
+
+      final router = container.read(routerProvider(false));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      router.go('/settings');
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsView), findsOneWidget);
+
+      container.read(sharedTextProvider.notifier).state = 'Pasta\nTomatoes';
+      await tester.pumpAndSettle();
+
+      expect(find.text('Import list'), findsWidgets);
+      expect(find.text('2 items ready to import'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Import'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('2 items added'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      final rows = await db.select(db.groceriesTable).get();
+      expect(rows.map((g) => g.name), ['Pasta', 'Tomatoes']);
+    },
+  );
 }

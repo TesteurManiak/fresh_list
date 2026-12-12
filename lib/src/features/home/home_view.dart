@@ -6,7 +6,6 @@ import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/src/core/extensions/build_context_extensions.dart';
 import 'package:fresh_list/src/core/mixins/hook.dart';
-import 'package:fresh_list/src/core/sharing/shared_text_receiver.dart';
 import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/core/widgets/app_icon.dart';
 import 'package:fresh_list/src/core/widgets/bottom_padding.dart';
@@ -14,7 +13,6 @@ import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.d
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
 import 'package:fresh_list/src/features/home/widgets/edit_grocery_bottom_sheet.dart';
 import 'package:fresh_list/src/features/home/widgets/grocery_tile.dart';
-import 'package:fresh_list/src/features/home/widgets/import_list_bottom_sheet.dart';
 import 'package:fresh_list/src/features/home/widgets/list_title.dart';
 import 'package:fresh_list/src/features/home/widgets/nearby_sharing_bottom_sheet.dart';
 import 'package:fresh_list/src/features/settings/navigation/settings_route.dart';
@@ -29,31 +27,6 @@ class HomeView extends ConsumerStatefulWidget {
 
 class _HomeViewState extends ConsumerState<HomeView> with HookMixin {
   late final scrollController = useScrollController();
-  bool _isImportingSharedText = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final initial = ref.read(sharedTextProvider);
-      if (initial != null) {
-        _handleSharedText(initial);
-      }
-    });
-  }
-
-  Future<void> _handleSharedText(String text) async {
-    if (_isImportingSharedText || !mounted) return;
-    _isImportingSharedText = true;
-    ref.read(sharedTextProvider.notifier).clear();
-
-    try {
-      await ImportListBottomSheet.showAndImport(context, initialText: text);
-    } finally {
-      _isImportingSharedText = false;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,12 +35,6 @@ class _HomeViewState extends ConsumerState<HomeView> with HookMixin {
     ref.listen(activeListIdNotifierProvider, (_, _) {
       if (scrollController.hasClients) {
         scrollController.jumpTo(0);
-      }
-    });
-
-    ref.listen(sharedTextProvider, (_, next) {
-      if (next != null) {
-        _handleSharedText(next);
       }
     });
 
