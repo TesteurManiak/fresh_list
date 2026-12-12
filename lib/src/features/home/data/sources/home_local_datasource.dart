@@ -74,13 +74,14 @@ class const HomeLocalDataSource({
   }
 
   Future<void> renameShoppingList(GroceryListId id, String name) async {
-    await (db.update(db.shoppingListsTable)..where((l) => l.id.equals(id)))
-        .write(
-          ShoppingListsTableCompanion(
-            name: Value(name),
-            updatedAt: Value(clock.now()),
-          ),
-        );
+    await (db.update(
+      db.shoppingListsTable,
+    )..where((l) => l.id.equals(id))).write(
+      ShoppingListsTableCompanion(
+        name: Value(name),
+        updatedAt: Value(clock.now()),
+      ),
+    );
   }
 
   Future<void> deleteShoppingList(GroceryListId id) async {
@@ -109,16 +110,16 @@ class const HomeLocalDataSource({
 
   Stream<List<RecentSearch>> watchRecentSearches(String value) {
     return (db.select(db.recentSearchesTable)
-          ..where((a) => a.query.like('$value%'))
+          ..where((a) => a.query.like('%$value%'))
           ..orderBy([(t) => OrderingTerm(expression: t.timestamp, mode: .desc)])
           ..limit(kMaxRecentSearches))
         .map((row) => row.toEntity())
         .watch();
   }
 
-  Future<int> updateGrocery(Grocery grocery) =>
-      (db.update(db.groceriesTable)..where((g) => g.id.equals(grocery.id)))
-          .write(grocery.toUpdateCompanion());
+  Future<int> updateGrocery(Grocery grocery) => (db.update(
+    db.groceriesTable,
+  )..where((g) => g.id.equals(grocery.id))).write(grocery.toUpdateCompanion());
 
   Future<void> setGroceryCompleted(int id, {required bool completed}) async {
     await (db.update(db.groceriesTable)..where((g) => g.id.equals(id))).write(

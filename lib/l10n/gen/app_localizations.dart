@@ -216,7 +216,7 @@ abstract class AppLocalizations {
   /// No description provided for @import_list_title.
   ///
   /// In fr, this message translates to:
-  /// **'Importer une liste'**
+  /// **'Importer'**
   String get import_list_title;
 
   /// No description provided for @import_paste_clipboard.

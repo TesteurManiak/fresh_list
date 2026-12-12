@@ -81,7 +81,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_list_hint => 'Collez les articles, un par ligne…';
 
   @override
-  String get import_list_title => 'Importer une liste';
+  String get import_list_title => 'Importer';
 
   @override
   String get import_paste_clipboard => 'Coller';
