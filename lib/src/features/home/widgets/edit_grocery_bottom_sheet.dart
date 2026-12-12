@@ -8,6 +8,7 @@ import 'package:fresh_list/src/core/models/grocery.dart';
 import 'package:fresh_list/src/core/models/recent_search.dart';
 import 'package:fresh_list/src/core/widgets/app_sheet.dart';
 import 'package:fresh_list/src/core/widgets/expressive_search_field.dart';
+import 'package:fresh_list/src/core/widgets/text_spans/highlight_text_span.dart';
 import 'package:fresh_list/src/core/widgets/tile_icon.dart';
 import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
@@ -107,6 +108,7 @@ class _EditGroceryBottomSheetState extends ConsumerState<EditGroceryBottomSheet>
                             item,
                             isEditing: widget.initialValue != null,
                             initialValue: widget.initialValue,
+                            query: query,
                           );
                         },
                       );
@@ -156,11 +158,17 @@ class _InputField extends ConsumerWidget {
 }
 
 class _SuggestionTile extends ConsumerStatefulWidget {
-  const new(this.item, {required this.isEditing, required this.initialValue});
+  const new(
+    this.item, {
+    required this.isEditing,
+    required this.initialValue,
+    required this.query,
+  });
 
   final RecentSearch item;
   final Grocery? initialValue;
   final bool isEditing;
+  final String query;
 
   @override
   ConsumerState<_SuggestionTile> createState() => _SuggestionTileState();
@@ -176,7 +184,12 @@ class _SuggestionTileState extends ConsumerState<_SuggestionTile> {
     return ListTile(
       enabled: !added,
       leading: const TileIcon(Icons.history),
-      title: Text(widget.item.query),
+      title: Text.rich(
+        HighlightTextSpan(
+          text: widget.item.query,
+          highlight: RegExp(widget.query, caseSensitive: false),
+        ),
+      ),
       trailing: !added ? const Icon(Icons.add) : Text(strings.added),
       contentPadding: .zero,
       onTap: added
