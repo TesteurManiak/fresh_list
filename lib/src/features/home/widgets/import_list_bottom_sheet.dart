@@ -59,6 +59,8 @@ class _ImportListBottomSheetState extends State<ImportListBottomSheet>
     TextGroceryListParser.parse(initialText),
   );
 
+  late String _lastText = initialText;
+
   @override
   void initState() {
     super.initState();
@@ -66,7 +68,10 @@ class _ImportListBottomSheetState extends State<ImportListBottomSheet>
   }
 
   void _onTextChanged() {
-    parsedItemsNotifier.value = TextGroceryListParser.parse(controller.text);
+    final text = controller.text;
+    if (text == _lastText) return;
+    _lastText = text;
+    parsedItemsNotifier.value = TextGroceryListParser.parse(text);
   }
 
   Future<void> _pasteFromClipboard() async {
