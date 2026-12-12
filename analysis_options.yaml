@@ -9,7 +9,8 @@ analyzer:
     discarded_futures: ignore
     invalid_annotation_target: ignore
   exclude:
-    - lib/gen/**.dart
+    - lib/**/gen/**.dart
+    - tool/pigeon/**.dart
     - build/**
     - android/**
     - ios/**

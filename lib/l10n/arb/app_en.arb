@@ -15,6 +15,19 @@
     "empty_grocery_list": "Your grocery list is empty.\nAdd items by clicking the \"+\" button.",
     "frequent_suggestions": "Frequent suggestions",
     "generic_error": "An error occurred. Please try again later.",
+    "import_action": "Import",
+    "import_clipboard_empty": "Clipboard is empty",
+    "import_detected_count": "{count, plural, =0{No items detected} one{1 item ready to import} other{{count} items ready to import}}",
+    "@import_detected_count": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_list_hint": "Paste items, one per line…",
+    "import_list_title": "Import list",
+    "import_paste_clipboard": "Paste from clipboard",
     "item_edited": "Updated \"{content}\"",
     "@item_edited": {
         "placeholders": {
@@ -107,6 +120,8 @@
     "settings_about_title": "About",
     "settings_check_for_updates": "Check for updates",
     "settings_color_title": "Color style",
+    "settings_data_title": "Data",
+    "settings_import_list": "Import list",
     "settings_language_title": "Language",
     "settings_preferences_title": "Preferences",
     "settings_report_issue": "Report an issue",

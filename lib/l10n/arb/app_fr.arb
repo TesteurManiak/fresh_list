@@ -15,6 +15,19 @@
     "empty_grocery_list": "Votre liste est vide.\nAjoutez des articles en appuyant sur le bouton \"+\".",
     "frequent_suggestions": "Suggestions fréquentes",
     "generic_error": "Une erreur s'est produite. Veuillez réessayer plus tard.",
+    "import_action": "Importer",
+    "import_clipboard_empty": "Le presse-papiers est vide",
+    "import_detected_count": "{count, plural, =0{Aucun article détecté} one{1 article prêt à importer} other{{count} articles prêts à importer}}",
+    "@import_detected_count": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_list_hint": "Collez les articles, un par ligne…",
+    "import_list_title": "Importer",
+    "import_paste_clipboard": "Coller",
     "item_edited": "« {content} » modifié",
     "@item_edited": {
         "placeholders": {
@@ -107,6 +120,8 @@
     "settings_about_title": "À propos",
     "settings_check_for_updates": "Vérifier les mises à jour",
     "settings_color_title": "Style de couleur",
+    "settings_data_title": "Données",
+    "settings_import_list": "Importer une liste",
     "settings_language_title": "Langue",
     "settings_preferences_title": "Préférences",
     "settings_report_issue": "Signaler un problème",

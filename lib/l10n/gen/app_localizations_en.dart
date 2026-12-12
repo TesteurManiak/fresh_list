@@ -59,6 +59,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get generic_error => 'An error occurred. Please try again later.';
 
   @override
+  String get import_action => 'Import';
+
+  @override
+  String get import_clipboard_empty => 'Clipboard is empty';
+
+  @override
+  String import_detected_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items ready to import',
+      one: '1 item ready to import',
+      zero: 'No items detected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_list_hint => 'Paste items, one per line…';
+
+  @override
+  String get import_list_title => 'Import list';
+
+  @override
+  String get import_paste_clipboard => 'Paste from clipboard';
+
+  @override
   String item_edited(String content) {
     return 'Updated \"$content\"';
   }
@@ -200,6 +227,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_color_title => 'Color style';
+
+  @override
+  String get settings_data_title => 'Data';
+
+  @override
+  String get settings_import_list => 'Import list';
 
   @override
   String get settings_language_title => 'Language';

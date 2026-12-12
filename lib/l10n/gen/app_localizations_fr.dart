@@ -60,6 +60,33 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une erreur s\'est produite. Veuillez réessayer plus tard.';
 
   @override
+  String get import_action => 'Importer';
+
+  @override
+  String get import_clipboard_empty => 'Le presse-papiers est vide';
+
+  @override
+  String import_detected_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles prêts à importer',
+      one: '1 article prêt à importer',
+      zero: 'Aucun article détecté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_list_hint => 'Collez les articles, un par ligne…';
+
+  @override
+  String get import_list_title => 'Importer';
+
+  @override
+  String get import_paste_clipboard => 'Coller';
+
+  @override
   String item_edited(String content) {
     return '« $content » modifié';
   }
@@ -201,6 +228,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_color_title => 'Style de couleur';
+
+  @override
+  String get settings_data_title => 'Données';
+
+  @override
+  String get settings_import_list => 'Importer une liste';
 
   @override
   String get settings_language_title => 'Langue';
