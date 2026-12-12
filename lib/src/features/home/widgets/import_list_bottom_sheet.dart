@@ -10,8 +10,8 @@ import 'package:fresh_list/src/core/sharing/shared_grocery_list_codec.dart';
 import 'package:fresh_list/src/core/sharing/text_grocery_list_parser.dart';
 import 'package:fresh_list/src/core/utils/haptics_helper.dart';
 import 'package:fresh_list/src/core/widgets/app_sheet.dart';
-import 'package:fresh_list/src/core/widgets/app_snack.dart';
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
+import 'package:fresh_list/src/features/home/widgets/clipboard_empty_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/items_added_snack.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,7 +75,7 @@ class _ImportListBottomSheetState extends State<ImportListBottomSheet>
 
     final text = data?.text;
     if (text == null || text.trim().isEmpty) {
-      const _ClipboardEmptySnack().show(context);
+      const ClipboardEmptySnack().show(context);
       return;
     }
 
@@ -175,15 +175,5 @@ class _ImportListBottomSheetState extends State<ImportListBottomSheet>
         ],
       ),
     );
-  }
-}
-
-class const _ClipboardEmptySnack() extends AppSnack {
-  @override
-  SnackBarBuilder build(BuildContext context) {
-    final strings = context.strings;
-    return SnackBarBuilder()
-      ..text = strings.import_clipboard_empty
-      ..icon = Icons.content_paste_off_rounded;
   }
 }
