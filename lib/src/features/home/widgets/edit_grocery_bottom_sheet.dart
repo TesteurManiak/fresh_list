@@ -185,10 +185,7 @@ class _SuggestionTileState extends ConsumerState<_SuggestionTile> {
       enabled: !added,
       leading: const TileIcon(Icons.history),
       title: Text.rich(
-        HighlightTextSpan(
-          text: widget.item.query,
-          highlight: RegExp(widget.query, caseSensitive: false),
-        ),
+        HighlightTextSpan(text: widget.item.query, highlight: widget.query),
       ),
       trailing: !added ? const Icon(Icons.add) : Text(strings.added),
       contentPadding: .zero,

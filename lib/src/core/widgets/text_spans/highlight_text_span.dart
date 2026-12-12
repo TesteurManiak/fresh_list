@@ -24,63 +24,30 @@ class HighlightTextSpan extends TextSpan {
     final effectiveHighlightStyle =
         highlightStyle ?? const TextStyle(fontWeight: .bold);
 
-    if (highlight case String()) {
-      if (highlight.isEmpty) return [TextSpan(text: text)];
-      return _buildSpansForString(
-        text,
-        highlight,
-        effectiveHighlightStyle,
-      ).toList();
-    } else if (highlight case RegExp()) {
-      return _buildSpansForRegExp(
-        text,
-        highlight,
-        effectiveHighlightStyle,
-      ).toList();
-    }
-    throw UnsupportedError(
-      'Unsupported Pattern type: ${highlight.runtimeType}',
-    );
+    final effectivePattern = switch (highlight) {
+      final String query when query.isEmpty => null,
+      final String query => RegExp(RegExp.escape(query), caseSensitive: false),
+      _ => highlight,
+    };
+
+    if (effectivePattern == null) return [TextSpan(text: text)];
+
+    return _buildSpansForPattern(
+      text,
+      effectivePattern,
+      effectiveHighlightStyle,
+    ).toList();
   }
 
-  static Iterable<TextSpan> _buildSpansForString(
+  static Iterable<TextSpan> _buildSpansForPattern(
     String text,
-    String highlight,
+    Pattern highlight,
     TextStyle highlightStyle,
   ) sync* {
-    final lowerText = text.toLowerCase();
-    final lowerHighlight = highlight.toLowerCase();
-
-    int currentIndex = 0;
-    int matchIndex = lowerText.indexOf(lowerHighlight, currentIndex);
-
-    while (matchIndex != -1) {
-      if (matchIndex > currentIndex) {
-        yield TextSpan(text: text.substring(currentIndex, matchIndex));
-      }
-
-      yield TextSpan(
-        text: text.substring(matchIndex, matchIndex + highlight.length),
-        style: highlightStyle,
-      );
-
-      currentIndex = matchIndex + highlight.length;
-      matchIndex = lowerText.indexOf(lowerHighlight, currentIndex);
-    }
-
-    if (currentIndex < text.length) {
-      yield TextSpan(text: text.substring(currentIndex));
-    }
-  }
-
-  static Iterable<TextSpan> _buildSpansForRegExp(
-    String text,
-    RegExp highlight,
-    TextStyle highlightStyle,
-  ) sync* {
-    int currentIndex = 0;
+    var currentIndex = 0;
 
     for (final match in highlight.allMatches(text)) {
+      if (match.start == match.end || match.start < currentIndex) continue;
       if (match.start > currentIndex) {
         yield TextSpan(text: text.substring(currentIndex, match.start));
       }
@@ -90,6 +57,7 @@ class HighlightTextSpan extends TextSpan {
       );
       currentIndex = match.end;
     }
+
     if (currentIndex < text.length) {
       yield TextSpan(text: text.substring(currentIndex));
     }
