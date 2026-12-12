@@ -109,12 +109,20 @@ class const HomeLocalDataSource({
   }
 
   Stream<List<RecentSearch>> watchRecentSearches(String value) {
+    final escaped = _escapeLike(value);
     return (db.select(db.recentSearchesTable)
-          ..where((a) => a.query.like('%$value%'))
+          ..where((a) => a.query.like('%$escaped%', escapeChar: r'\'))
           ..orderBy([(t) => OrderingTerm(expression: t.timestamp, mode: .desc)])
           ..limit(kMaxRecentSearches))
         .map((row) => row.toEntity())
         .watch();
+  }
+
+  static String _escapeLike(String value) {
+    return value
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
   }
 
   Future<int> updateGrocery(Grocery grocery) => (db.update(
