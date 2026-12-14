@@ -16,7 +16,7 @@ dependencies:
   cupertino_ui: ^1.1.7
   device_info_plus: ^13.3.0
   drift: ^2.35.4
-  drift_dev: ^2.35.3
+  drift_dev: ^2.36.0
   dynamic_color_ffi:
     git:
       url: https://github.com/TesteurManiak/dynamic_color_ffi/
