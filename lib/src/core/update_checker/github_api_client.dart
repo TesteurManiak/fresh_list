@@ -63,7 +63,11 @@ class GitHubApiClient({
     final current = Version.tryParse(currentVersion);
     if (latest == null || current == null) return const UpdateCheckFailed();
 
-    if (latest > current) return UpdateAvailable(decoded.htmlUrl);
+    if (latest > current) {
+      final downloadUrl =
+          decoded.apkAsset?.browserDownloadUrl ?? decoded.htmlUrl;
+      return UpdateAvailable(downloadUrl);
+    }
 
     return const UpToDate();
   }
@@ -76,7 +80,7 @@ class GitHubApiClient({
 }
 
 sealed class const UpdateCheckResult();
-final class const UpdateAvailable(final Uri releaseUrl)
+final class const UpdateAvailable(final Uri downloadUrl)
     extends UpdateCheckResult;
 final class const UpToDate() extends UpdateCheckResult;
 final class const UpdateCheckFailed() extends UpdateCheckResult;

@@ -50,6 +50,8 @@ dependencies:
   lottie: ^3.8.2
   marionette_flutter: ^1.0.0
   material_ui: ^1.12.0
+  material_wavy_progress_indicator:
+    path: packages/material_wavy_progress_indicator
   motor: ^2.0.0
   native_nearby_connections:
     git:

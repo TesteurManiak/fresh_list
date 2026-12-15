@@ -5,6 +5,8 @@ part 'gh_release_response.g.dart';
 
 @freezed
 abstract class GHReleaseResponse with _$GHReleaseResponse {
+  const new _();
+
   @JsonSerializable(fieldRename: .snake, explicitToJson: true)
   const factory({
     required Uri htmlUrl,
@@ -14,6 +16,14 @@ abstract class GHReleaseResponse with _$GHReleaseResponse {
 
   factory fromJson(Map<String, dynamic> json) =>
       _$GHReleaseResponseFromJson(json);
+
+  /// Returns the `.apk` release asset if present.
+  GHReleaseAsset? get apkAsset {
+    for (final asset in assets) {
+      if (asset.name.toLowerCase().endsWith('.apk')) return asset;
+    }
+    return null;
+  }
 }
 
 @freezed

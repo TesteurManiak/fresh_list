@@ -30,7 +30,6 @@ const Duration _kCrossfadeDuration = Duration(milliseconds: 200);
 // Critically damped: the indicator settles onto the threshold without bounce.
 final Motion _settleMotion = SpringMotion(
   SpringDescription.withDampingRatio(mass: 1, stiffness: 1500),
-  snapToEnd: true,
 );
 
 /// A Material 3 Expressive take on the "swipe to refresh" idiom.

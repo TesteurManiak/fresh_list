@@ -87,8 +87,8 @@ as List<GHReleaseAsset>,
 /// @nodoc
 
 @JsonSerializable(fieldRename: .snake, explicitToJson: true)
-class _GHReleaseResponse implements GHReleaseResponse {
-  const _GHReleaseResponse({required this.htmlUrl, required this.tagName,  List<GHReleaseAsset> assets = const []}): _assets = assets;
+class _GHReleaseResponse extends GHReleaseResponse {
+  const _GHReleaseResponse({required this.htmlUrl, required this.tagName,  List<GHReleaseAsset> assets = const []}): _assets = assets,super._();
   factory _GHReleaseResponse.fromJson(Map<String, dynamic> json) => _$GHReleaseResponseFromJson(json);
 
 @override final  Uri htmlUrl;

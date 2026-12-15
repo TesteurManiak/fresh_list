@@ -24,6 +24,7 @@ import 'package:fresh_list/src/features/settings/widgets/no_mail_app_snack.dart'
 import 'package:fresh_list/src/features/settings/widgets/no_updates_snack.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_wavy_progress_indicator/material_wavy_progress_indicator.dart';
 
 class SettingsView extends ConsumerStatefulWidget {
   const new({super.key});
@@ -152,7 +153,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   trailing: _isCheckingForUpdates
                       ? const SizedBox.square(
                           dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularWavyProgressIndicator(strokeWidth: 2),
                         )
                       : null,
                   onTap: _isCheckingForUpdates ? null : _checkForUpdates,
@@ -198,8 +199,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       if (!mounted) return;
 
       switch (result) {
-        case UpdateAvailable(:final releaseUrl):
-          NewReleaseSnack(releaseUrl: releaseUrl).show(context);
+        case UpdateAvailable(:final downloadUrl):
+          NewReleaseSnack(downloadUrl: downloadUrl).show(context);
         case UpToDate():
           const NoUpdatesSnack().show(context);
         case UpdateCheckFailed():
