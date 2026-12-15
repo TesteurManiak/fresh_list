@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/l10n/gen/app_localizations.dart';
 import 'package:fresh_list/src/core/constants/consts.dart';
@@ -53,12 +54,23 @@ class App extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider(kDebugMode)),
       builder: (context, child) {
         final mediaQueryData = MediaQuery.of(context);
+        final isDark = Theme.of(context).brightness == .dark;
+        final iconBrightness = isDark ? Brightness.light : Brightness.dark;
 
-        return MediaQuery(
-          data: mediaQueryData.copyWith(
-            textScaler: mediaQueryData.textScaler.clamp(maxScaleFactor: 1.1),
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: iconBrightness,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarIconBrightness: iconBrightness,
+            systemNavigationBarContrastEnforced: false,
           ),
-          child: child!,
+          child: MediaQuery(
+            data: mediaQueryData.copyWith(
+              textScaler: mediaQueryData.textScaler.clamp(maxScaleFactor: 1.1),
+            ),
+            child: child!,
+          ),
         );
       },
     );

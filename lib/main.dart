@@ -30,9 +30,9 @@ Future<void> main({
           ? MarionetteBinding.ensureInitialized()
           : WidgetsFlutterBinding.ensureInitialized());
   FlutterNativeSplash.preserve(widgetsBinding: effectiveBinding);
+  await SystemChrome.setEnabledSystemUIMode(.edgeToEdge);
 
   GoRouter.optionURLReflectsImperativeAPIs = true;
-
   ErrorWidget.builder = (details) => AppErrorPage(details: details);
 
   try {

@@ -13,7 +13,6 @@ class AppSheet extends StatelessWidget {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: SafeArea(
-        bottom: false,
         child: Padding(
           padding: const .all(16),
           // Dialog spec: container width is capped at 560dp on larger screens.
