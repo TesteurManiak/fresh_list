@@ -33,7 +33,7 @@ class GitHubApiClient({
   Map<String, String> _buildHeader() {
     return {
       io.HttpHeaders.acceptHeader: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
+      'X-GitHub-Api-Version': '2026-03-10',
       io.HttpHeaders.userAgentHeader: '${AppConstants.appName}/$currentVersion',
     };
   }
@@ -76,7 +76,7 @@ class GitHubApiClient({
 }
 
 sealed class const UpdateCheckResult();
-final class const UpdateAvailable(final String releaseUrl)
+final class const UpdateAvailable(final Uri releaseUrl)
     extends UpdateCheckResult;
 final class const UpToDate() extends UpdateCheckResult;
 final class const UpdateCheckFailed() extends UpdateCheckResult;
