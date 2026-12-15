@@ -1,3 +1,6 @@
+// Ignored to avoid having failing tests due to redundant argument values.
+// ignore_for_file: avoid_redundant_argument_values
+
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +19,7 @@ void main() {
       'returns APK browserDownloadUrl when an .apk asset is present',
       () async {
         final client = GitHubApiClient(
+          currentVersion: '2.4.0+9',
           httpClient: MockClient((_) async {
             return http.Response(
               jsonEncode({
@@ -56,6 +60,7 @@ void main() {
 
     test('falls back to htmlUrl when no .apk asset is present', () async {
       final client = GitHubApiClient(
+        currentVersion: '2.4.0+9',
         httpClient: MockClient((_) async {
           return http.Response(
             jsonEncode({
