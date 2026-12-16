@@ -14,7 +14,7 @@ import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.d
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
 class EditGroceryBottomSheet extends ConsumerStatefulWidget
     with ShowableBottomSheetMixin<Grocery> {

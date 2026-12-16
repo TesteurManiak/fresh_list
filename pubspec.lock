@@ -157,10 +157,10 @@ packages:
     dependency: transitive
     description:
       name: cli_util
-      sha256: ff6785f7e9e3c38ac98b2fb035701789de90154024a75b6cb926445e83197d1c
+      sha256: d074d976edc0137e8730a064b22c8e5ea25c7ef7dde32bd94ab736934fb815f5
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.2"
+    version: "0.6.2"
   clock:
     dependency: "direct main"
     description:
@@ -326,10 +326,10 @@ packages:
     dependency: "direct main"
     description:
       name: fast_immutable_collections
-      sha256: "524aa3e42d46cec08de11bfc49e39da7baf1877b49f796da198e17f54692530c"
+      sha256: bb69494c71a00575a1eb2627137da31f6d196f1d4dbdd8e457a23c3f390f4708
       url: "https://pub.dev"
     source: hosted
-    version: "12.0.2"
+    version: "12.1.0"
   ffi:
     dependency: transitive
     description:
@@ -452,14 +452,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.15.1"
-  flutter_launcher_icons:
-    dependency: "direct dev"
-    description:
-      name: flutter_launcher_icons
-      sha256: "10f13781741a2e3972126fae08393d3c4e01fa4cd7473326b94b72cf594195e7"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.14.4"
   flutter_localizations:
     dependency: "direct main"
     description: flutter
@@ -485,10 +477,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_svg
-      sha256: "5b0dd02de78d110e4acaca042e3be80c9b2ec04c1f41a83ca39a717497c7e2d2"
+      sha256: "3122d9b4bca546250b635096913d35a5e7ffd646a71fc31f83460a74d6132ac8"
       url: "https://pub.dev"
     source: hosted
-    version: "2.5.1"
+    version: "2.6.0"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -532,10 +524,10 @@ packages:
     dependency: "direct main"
     description:
       name: go_router
-      sha256: b86ef3b76bdc2d22b8080d8e09218d22f636150b55eacf45dd203a94113b190a
+      sha256: e6a22be350fee0b36b17cbb9f786fec804d314b9187149353877a575ef25ef2c
       url: "https://pub.dev"
     source: hosted
-    version: "18.2.0"
+    version: "18.2.1"
   go_router_builder:
     dependency: "direct dev"
     description:
@@ -564,10 +556,10 @@ packages:
     dependency: "direct main"
     description:
       name: haptic_feedback
-      sha256: "0d291d7bcba20beef0730d287cd9c9db5a90c1cb3a933eefca8a85b4b64067be"
+      sha256: "1b7c01de7bc323c51b9501f67a78153c5d0a48331609d669eff4d86a93c739a9"
       url: "https://pub.dev"
     source: hosted
-    version: "0.9.0+2"
+    version: "1.0.0"
   hashcodes:
     dependency: transitive
     description:
@@ -772,10 +764,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.0"
+    version: "1.14.0"
   meta:
     dependency: "direct dev"
     description:
@@ -957,10 +949,10 @@ packages:
     dependency: "direct dev"
     description:
       name: pigeon
-      sha256: "5c2ac8dd19571590eaf4c178bf4a093b5646dc376d2d2619943ce2aa0aa860d0"
+      sha256: "639959601458040f3d08ca0a2e56079a89fee742dbcab41a526c35ef68c86ff3"
       url: "https://pub.dev"
     source: hosted
-    version: "30.0.4"
+    version: "31.0.0"
   platform:
     dependency: transitive
     description:
@@ -1346,10 +1338,10 @@ packages:
     dependency: "direct dev"
     description:
       name: vector_graphics_compiler
-      sha256: "4c9d2e7121eea8b4f160e6e435900a0ae7214cfc97c2d6cf84c25532b789b50d"
+      sha256: e0bf11fda98634712da8b3178e5d2ebee11193c6e774fac573052a3e096dc847
       url: "https://pub.dev"
     source: hosted
-    version: "1.3.4"
+    version: "1.3.9"
   vector_math:
     dependency: transitive
     description:

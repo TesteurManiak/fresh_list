@@ -6,7 +6,14 @@ import 'package:expressive_shapes/expressive_shapes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart'
-    hide CornerRounding, MaterialShapeBorder, MaterialShapes, RoundedPolygon;
+    hide
+        CornerRounding,
+        LoadingIndicator,
+        LoadingIndicatorTheme,
+        LoadingIndicatorThemeData,
+        MaterialShapeBorder,
+        MaterialShapes,
+        RoundedPolygon;
 
 const _kContainerSize = 48.0;
 const _kActiveIndicatorSize = 38.0;

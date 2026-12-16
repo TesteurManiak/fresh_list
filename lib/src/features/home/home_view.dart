@@ -16,7 +16,7 @@ import 'package:fresh_list/src/features/home/widgets/grocery_tile.dart';
 import 'package:fresh_list/src/features/home/widgets/list_title.dart';
 import 'package:fresh_list/src/features/home/widgets/nearby_sharing_bottom_sheet.dart';
 import 'package:fresh_list/src/features/settings/navigation/settings_route.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
 class HomeView extends ConsumerStatefulWidget {
   const new({super.key});

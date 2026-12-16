@@ -16,7 +16,7 @@ import 'package:fresh_list/src/features/home/widgets/error_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/items_added_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/list_sent_snack.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
 class NearbySharingBottomSheet extends ConsumerStatefulWidget
     with ShowableBottomSheetMixin<void> {

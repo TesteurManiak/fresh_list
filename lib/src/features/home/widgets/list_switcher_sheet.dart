@@ -9,7 +9,7 @@ import 'package:fresh_list/src/core/widgets/swipe_to_delete.dart';
 import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/shopping_lists_notifier.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
 class ListSwitcherSheet extends ConsumerWidget
     with ShowableBottomSheetMixin<bool> {
