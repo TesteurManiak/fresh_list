@@ -101,7 +101,7 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
     _timer = Timer(widget.snack.duration, dismiss);
     _shake.animateWith(
       SpringSimulation(
-        const MaterialSpringMotion.expressiveSpatialFast().description,
+        Springs.expressiveFastSpatial,
         0,
         0,
         _shakeVelocity,
@@ -138,7 +138,7 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
     if (_removing) return;
     _drag.animateWith(
       SpringSimulation(
-        const MaterialSpringMotion.standardSpatialFast().description,
+        Springs.standardFastSpatial,
         _drag.value,
         0,
         velocity,
@@ -155,14 +155,14 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
     // the stack). The inner spring drives entry and exit. Both use the
     // pill's fast bounce.
     return SingleMotionBuilder(
-      motion: const MaterialSpringMotion.expressiveSpatialFast(),
+      motion: const SpringMotion(Springs.expressiveFastSpatial),
       value: widget.depth.toDouble(),
       builder: (context, depth, child) => SingleMotionBuilder(
         // Fast springs: the spec maps the fast speed class to small
         // components, and this pill is one (sheets keep default).
         motion: _visible
-            ? const MaterialSpringMotion.expressiveSpatialFast()
-            : const MaterialSpringMotion.standardSpatialFast(),
+            ? const SpringMotion(Springs.expressiveFastSpatial)
+            : const SpringMotion(Springs.standardFastSpatial),
         value: _visible ? 0.0 : 1.0,
         builder: (context, t, child) => AnimatedBuilder(
           animation: Listenable.merge([_drag, _shake]),

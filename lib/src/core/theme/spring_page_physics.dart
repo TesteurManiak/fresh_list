@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 class SpringPagePhysics extends PageScrollPhysics {
   const new({super.parent});
@@ -9,6 +8,5 @@ class SpringPagePhysics extends PageScrollPhysics {
       SpringPagePhysics(parent: buildParent(ancestor));
 
   @override
-  SpringDescription get spring =>
-      const MaterialSpringMotion.standardSpatialDefault().description;
+  SpringDescription get spring => Springs.standardDefaultSpatial;
 }

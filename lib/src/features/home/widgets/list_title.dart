@@ -132,8 +132,9 @@ class _ListTitleState extends ConsumerState<ListTitle> with HookMixin {
                           );
                         }
                         return SingleMotionBuilder(
-                          motion: const MaterialSpringMotion
-                              .expressiveSpatialFast(),
+                          motion: const SpringMotion(
+                            Springs.expressiveFastSpatial,
+                          ),
                           value: target,
                           builder: (_, value, child) => Transform.rotate(
                             angle: value * math.pi,

@@ -122,8 +122,8 @@ class _TrailingItems extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const spatialMotion = MaterialSpringMotion.expressiveSpatialFast();
-    const effectsMotion = MaterialSpringMotion.expressiveEffectsFast();
+    const spatialMotion = SpringMotion(Springs.expressiveFastSpatial);
+    const effectsMotion = SpringMotion(Springs.expressiveFastEffects);
 
     final cs = ColorScheme.of(context);
 

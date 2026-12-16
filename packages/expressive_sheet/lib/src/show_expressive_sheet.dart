@@ -1,8 +1,8 @@
 import 'dart:ui' show SemanticsHitTestBehavior;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 /// Shows a modal sheet anchored to the bottom edge of the screen.
 ///
@@ -51,8 +51,8 @@ class ExpressiveSheetRoute<T> extends PopupRoute<T> {
   /// on the scrim.
   final String? barrierOnTapHint;
 
-  static const Motion _enter = MaterialSpringMotion.expressiveSpatialDefault();
-  static const Motion _exit = MaterialSpringMotion.standardSpatialFast();
+  static const SpringDescription _enter = Springs.expressiveDefaultSpatial;
+  static const SpringDescription _exit = Springs.standardFastSpatial;
 
   // Resistance applied when dragging past fully open.
   static const double _overdragResistance = 100;
@@ -106,10 +106,11 @@ class ExpressiveSheetRoute<T> extends PopupRoute<T> {
     final double velocity = _releaseVelocity ?? 0;
     _releaseVelocity = null;
 
-    return (forward ? _enter : _exit).createSimulation(
-      start: controller?.value ?? 0,
-      end: forward ? 1 : 0,
-      velocity: -velocity,
+    return SpringSimulation(
+      forward ? _enter : _exit,
+      controller?.value ?? 0,
+      forward ? 1 : 0,
+      -velocity,
     );
   }
 
@@ -175,7 +176,7 @@ class ExpressiveSheetRoute<T> extends PopupRoute<T> {
       final double damped =
           relativeVelocity / (1 + overshoot * _overdragResistance);
       controller.animateWith(
-        _enter.createSimulation(start: value, end: 1, velocity: -damped),
+        SpringSimulation(_enter, value, 1, -damped),
       );
 
       return;
@@ -192,11 +193,7 @@ class ExpressiveSheetRoute<T> extends PopupRoute<T> {
       navigator?.pop();
     } else {
       controller.animateWith(
-        _enter.createSimulation(
-          start: value,
-          end: 1,
-          velocity: -relativeVelocity,
-        ),
+        SpringSimulation(_enter, value, 1, -relativeVelocity),
       );
     }
   }
