@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/src/core/extensions/build_context_extensions.dart';
@@ -16,7 +15,7 @@ import 'package:fresh_list/src/features/home/widgets/error_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/items_added_snack.dart';
 import 'package:fresh_list/src/features/home/widgets/list_sent_snack.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
+import 'package:material_ui/material_ui.dart';
 
 class NearbySharingBottomSheet extends ConsumerStatefulWidget
     with ShowableBottomSheetMixin<void> {

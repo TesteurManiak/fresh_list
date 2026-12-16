@@ -4,9 +4,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
-import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
+import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
 // The pull distance, after [_kDragMultiplier], at which a release triggers a
@@ -440,7 +439,7 @@ class ExpressiveRefreshIndicatorState extends State<ExpressiveRefreshIndicator>
       child: refreshing
           ? LoadingIndicator.contained(
               key: const ValueKey<bool>(true),
-              activeIndicatorColor: widget.color,
+              color: widget.color,
               containerColor: widget.backgroundColor,
               semanticsLabel: label,
             )
@@ -449,9 +448,9 @@ class ExpressiveRefreshIndicatorState extends State<ExpressiveRefreshIndicator>
               // Kept on the determinate child so it freezes with it when the
               // crossfade to the spinner begins.
               angle: fraction > 1.0 ? -(fraction - 1.0) * math.pi : 0.0,
-              child: LoadingIndicator.containedDeterminate(
-                progress: clampDouble(fraction, 0, 1),
-                activeIndicatorColor: widget.color,
+              child: LoadingIndicator.contained(
+                value: clampDouble(fraction, 0, 1),
+                color: widget.color,
                 containerColor: widget.backgroundColor,
                 semanticsLabel: label,
               ),

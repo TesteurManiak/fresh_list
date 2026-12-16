@@ -1,4 +1,3 @@
-import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/src/core/extensions/build_context_extensions.dart';
 import 'package:fresh_list/src/core/mixins/showable.dart';
@@ -9,7 +8,7 @@ import 'package:fresh_list/src/core/widgets/swipe_to_delete.dart';
 import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/shopping_lists_notifier.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
+import 'package:material_ui/material_ui.dart';
 
 class ListSwitcherSheet extends ConsumerWidget
     with ShowableBottomSheetMixin<bool> {
@@ -86,8 +85,8 @@ class ListSwitcherSheet extends ConsumerWidget
                 padding: const .symmetric(vertical: 24),
                 child: Text(strings.generic_error, textAlign: .center),
               ),
-              loading: () => Padding(
-                padding: const .symmetric(vertical: 24),
+              loading: () => const Padding(
+                padding: .symmetric(vertical: 24),
                 child: Center(child: LoadingIndicator()),
               ),
             ),

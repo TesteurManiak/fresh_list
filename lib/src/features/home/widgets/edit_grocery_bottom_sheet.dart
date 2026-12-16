@@ -1,4 +1,3 @@
-import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fresh_list/src/core/clock.dart';
 import 'package:fresh_list/src/core/extensions/build_context_extensions.dart';
@@ -14,7 +13,7 @@ import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.d
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
+import 'package:material_ui/material_ui.dart';
 
 class EditGroceryBottomSheet extends ConsumerStatefulWidget
     with ShowableBottomSheetMixin<Grocery> {
@@ -118,7 +117,7 @@ class _EditGroceryBottomSheetState extends ConsumerState<EditGroceryBottomSheet>
                         child: Text(strings.generic_error, textAlign: .center),
                       ),
                     ),
-                    loading: () => SliverFillRemaining(
+                    loading: () => const SliverFillRemaining(
                       child: Center(child: LoadingIndicator()),
                     ),
                   );

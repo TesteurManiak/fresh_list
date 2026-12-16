@@ -1,5 +1,4 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const AppTheme._() {
@@ -16,17 +15,18 @@ class const AppTheme._() {
 
   static ThemeData _themeBuilder(ColorScheme cs) {
     final base = ThemeData(colorScheme: cs);
-    final textTheme = GoogleFonts.googleSansTextTheme(base.textTheme);
 
     return base.copyWith(
-      textTheme: textTheme,
+      typography: Typography.material2025(colorScheme: cs),
       pageTransitionsTheme: _pageTransitionsTheme,
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
-          shape: const StadiumBorder(),
-          textStyle: textTheme.titleMedium?.copyWith(fontWeight: .w600),
-        ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        variant: .material3Expressive,
+      ),
+      filledButtonTheme: const FilledButtonThemeData(
+        variant: .material3Expressive,
+      ),
+      outlinedButtonTheme: const OutlinedButtonThemeData(
+        variant: .material3Expressive,
       ),
       textSelectionTheme: TextSelectionThemeData(
         selectionColor: base.colorScheme.primary.withValues(alpha: 0.3),
