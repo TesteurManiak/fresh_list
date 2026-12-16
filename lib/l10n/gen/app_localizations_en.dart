@@ -187,7 +187,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearby_send_list => 'Send list';
 
   @override
-  String get nearby_share_grocery_list => 'Share Grocery List';
+  String get nearby_share_grocery_list => 'Share List';
 
   @override
   String get nearby_transfer_unavailable =>

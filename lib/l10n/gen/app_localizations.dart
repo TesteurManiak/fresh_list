@@ -357,7 +357,7 @@ abstract class AppLocalizations {
   /// No description provided for @nearby_share_grocery_list.
   ///
   /// In fr, this message translates to:
-  /// **'Partager la liste de courses'**
+  /// **'Partager la liste'**
   String get nearby_share_grocery_list;
 
   /// No description provided for @nearby_transfer_unavailable.

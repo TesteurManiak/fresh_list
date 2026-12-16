@@ -188,7 +188,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nearby_send_list => 'Envoyer la liste';
 
   @override
-  String get nearby_share_grocery_list => 'Partager la liste de courses';
+  String get nearby_share_grocery_list => 'Partager la liste';
 
   @override
   String get nearby_transfer_unavailable =>

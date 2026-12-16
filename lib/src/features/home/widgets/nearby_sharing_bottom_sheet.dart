@@ -65,10 +65,10 @@ class _NearbySharingBottomSheetState
           SliverToBoxAdapter(
             child: Text(
               strings.nearby_share_grocery_list,
-              style: textTheme.headlineMedium?.copyWith(
-                color: cs.onSurface,
-                fontWeight: .w700,
-                letterSpacing: -.5,
+              style: GoogleFonts.unbounded(
+                textStyle: textTheme.titleLarge,
+                fontWeight: .w600,
+                letterSpacing: -.3,
               ),
               textAlign: .center,
             ),
