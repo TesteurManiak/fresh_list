@@ -1,5 +1,5 @@
-import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/constants/consts.dart';
@@ -33,39 +33,41 @@ void main() {
     },
   );
 
-  test('loads and persists renamed shopping list title across containers',
-      () async {
-    final container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-    );
-    addTearDown(container.dispose);
-    container.listen(shoppingListNotifierProvider, (_, _) {});
+  test(
+    'loads and persists renamed shopping list title across containers',
+    () async {
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      container.listen(shoppingListNotifierProvider, (_, _) {});
 
-    final initial = await container.read(shoppingListNotifierProvider.future);
-    expect(
-      initial,
-      const GroceryList(
-        id: defaultShoppingListId,
-        name: AppConstants.appName,
-      ),
-    );
+      final initial = await container.read(shoppingListNotifierProvider.future);
+      expect(
+        initial,
+        const GroceryList(
+          id: defaultShoppingListId,
+          name: AppConstants.appName,
+        ),
+      );
 
-    await container
-        .read(shoppingListNotifierProvider.notifier)
-        .rename('  Weekend Groceries  ');
+      await container
+          .read(shoppingListNotifierProvider.notifier)
+          .rename('  Weekend Groceries  ');
 
-    // Verify persistence across a fresh ProviderContainer.
-    final secondContainer = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-    );
-    addTearDown(secondContainer.dispose);
-    secondContainer.listen(shoppingListNotifierProvider, (_, _) {});
+      // Verify persistence across a fresh ProviderContainer.
+      final secondContainer = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(secondContainer.dispose);
+      secondContainer.listen(shoppingListNotifierProvider, (_, _) {});
 
-    final reloaded = await secondContainer.read(
-      shoppingListNotifierProvider.future,
-    );
-    expect(reloaded.name, 'Weekend Groceries');
-  });
+      final reloaded = await secondContainer.read(
+        shoppingListNotifierProvider.future,
+      );
+      expect(reloaded.name, 'Weekend Groceries');
+    },
+  );
 
   test('rename trims and persists arbitrary non-blank names', () async {
     final container = ProviderContainer(
@@ -80,22 +82,18 @@ void main() {
       maxLength: 60,
     ).where((s) => s.trim().isNotEmpty);
 
-    await forAll(
-      nonBlankStrategy,
-      (raw) async {
-        await container.read(shoppingListNotifierProvider.notifier).rename(raw);
-        final expected = raw.trim();
+    await forAll(nonBlankStrategy, (raw) async {
+      await container.read(shoppingListNotifierProvider.notifier).rename(raw);
+      final expected = raw.trim();
 
-        final stateValue = container
-            .read(shoppingListNotifierProvider)
-            .requireValue;
-        expect(stateValue.name, equals(expected));
+      final stateValue = container
+          .read(shoppingListNotifierProvider)
+          .requireValue;
+      expect(stateValue.name, equals(expected));
 
-        final row = await db.select(db.shoppingListsTable).getSingle();
-        expect(row.name, equals(expected));
-      },
-      iterations: 40,
-    );
+      final row = await db.select(db.shoppingListsTable).getSingle();
+      expect(row.name, equals(expected));
+    }, iterations: 40);
   });
 
   test('rename falls back to AppConstants.appName on blank strings', () async {
@@ -106,27 +104,20 @@ void main() {
     container.listen(shoppingListNotifierProvider, (_, _) {});
     await container.read(shoppingListNotifierProvider.future);
 
-    final blankStrategy = stringStrategy(
-      maxLength: 20,
-      charset: ' \t\n\r',
-    );
+    final blankStrategy = stringStrategy(maxLength: 20, charset: ' \t\n\r');
 
-    await forAll(
-      blankStrategy,
-      (blank) async {
-        final notifier = container.read(shoppingListNotifierProvider.notifier);
-        await notifier.rename('Custom List');
-        await notifier.rename(blank);
+    await forAll(blankStrategy, (blank) async {
+      final notifier = container.read(shoppingListNotifierProvider.notifier);
+      await notifier.rename('Custom List');
+      await notifier.rename(blank);
 
-        final stateValue = container
-            .read(shoppingListNotifierProvider)
-            .requireValue;
-        expect(stateValue.name, equals(AppConstants.appName));
+      final stateValue = container
+          .read(shoppingListNotifierProvider)
+          .requireValue;
+      expect(stateValue.name, equals(AppConstants.appName));
 
-        final row = await db.select(db.shoppingListsTable).getSingle();
-        expect(row.name, equals(AppConstants.appName));
-      },
-      iterations: 40,
-    );
+      final row = await db.select(db.shoppingListsTable).getSingle();
+      expect(row.name, equals(AppConstants.appName));
+    }, iterations: 40);
   });
 }

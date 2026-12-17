@@ -45,7 +45,6 @@ class _NearbySharingBottomSheetState
   Widget build(BuildContext context) {
     final strings = context.strings;
     final textTheme = TextTheme.of(context);
-    final cs = ColorScheme.of(context);
 
     ref.listen(nearbySharingControllerProvider, (_, next) {
       if (next.error case final error?) {

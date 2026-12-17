@@ -1,9 +1,8 @@
 import 'package:clock/clock.dart';
-import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
-import 'package:drift/drift.dart'
-    show OrderingTerm, Value, driftRuntimeOptions;
+import 'package:drift/drift.dart' show OrderingTerm, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/database/database.dart';
 import 'package:fresh_list/src/core/database/groceries_table.drift.dart';
@@ -267,40 +266,38 @@ void main() {
           charset: wildcardCharset,
         );
 
-        await forAll(
-          combine2(historyStrategy, needleStrategy),
-          (input) async {
-            final (rawHistory, needle) = input;
-            await db.delete(db.recentSearchesTable).go();
+        await forAll(combine2(historyStrategy, needleStrategy), (input) async {
+          final (rawHistory, needle) = input;
+          await db.delete(db.recentSearchesTable).go();
 
-            final uniqueHistory = <String>[];
-            final seen = <String>{};
-            for (final query in rawHistory) {
-              if (seen.add(query)) {
-                uniqueHistory.add(query);
-              }
+          final uniqueHistory = <String>[];
+          final seen = <String>{};
+          for (final query in rawHistory) {
+            if (seen.add(query)) {
+              uniqueHistory.add(query);
             }
+          }
 
-            for (var i = 0; i < uniqueHistory.length; i++) {
-              await db.into(db.recentSearchesTable).insert(
-                    RecentSearchesTableCompanion.insert(
-                      query: uniqueHistory[i],
-                      timestamp: DateTime(2026, 1, 1, 0, i),
-                    ),
-                  );
-            }
+          for (var i = 0; i < uniqueHistory.length; i++) {
+            await db
+                .into(db.recentSearchesTable)
+                .insert(
+                  RecentSearchesTableCompanion.insert(
+                    query: uniqueHistory[i],
+                    timestamp: DateTime(2026, 1, 1, 0, i),
+                  ),
+                );
+          }
 
-            final actual = await dataSource.watchRecentSearches(needle).first;
-            final lowerNeedle = needle.toLowerCase();
-            final expected = uniqueHistory.reversed
-                .where((q) => q.toLowerCase().contains(lowerNeedle))
-                .take(kMaxRecentSearches)
-                .toList();
+          final actual = await dataSource.watchRecentSearches(needle).first;
+          final lowerNeedle = needle.toLowerCase();
+          final expected = uniqueHistory.reversed
+              .where((q) => q.toLowerCase().contains(lowerNeedle))
+              .take(kMaxRecentSearches)
+              .toList();
 
-            expect(actual.map((r) => r.query).toList(), equals(expected));
-          },
-          iterations: 40,
-        );
+          expect(actual.map((r) => r.query).toList(), equals(expected));
+        }, iterations: 40);
       },
     );
 
@@ -326,169 +323,169 @@ void main() {
           maxLength: 10,
         );
 
-        await forAll(
-          combine2(localMapStrategy, incomingListStrategy),
-          (input) async {
-            final (localEntries, incomingEntries) = input;
-            await db.delete(db.groceriesTable).go();
+        await forAll(combine2(localMapStrategy, incomingListStrategy), (
+          input,
+        ) async {
+          final (localEntries, incomingEntries) = input;
+          await db.delete(db.groceriesTable).go();
 
-            final expected =
-                <
-                  int,
-                  ({
-                    String name,
-                    bool completed,
-                    int order,
-                    DateTime createdAt,
-                    DateTime updatedAt,
-                  })
-                >{};
+          final expected =
+              <
+                int,
+                ({
+                  String name,
+                  bool completed,
+                  int order,
+                  DateTime createdAt,
+                  DateTime updatedAt,
+                })
+              >{};
 
-            for (final entry in localEntries.entries) {
-              final id = entry.key;
-              final (name, completed, order, seconds) = entry.value;
-              final updatedAt = baseTime.add(Duration(seconds: seconds));
+          for (final entry in localEntries.entries) {
+            final id = entry.key;
+            final (name, completed, order, seconds) = entry.value;
+            final updatedAt = baseTime.add(Duration(seconds: seconds));
 
-              await db.into(db.groceriesTable).insert(
-                    GroceriesTableCompanion.insert(
-                      id: Value(id),
-                      listId: defaultShoppingListId,
-                      order: order,
-                      name: name,
-                      completed: completed,
-                      createdAt: localCreatedAt,
-                      updatedAt: updatedAt,
-                    ),
-                  );
-              expected[id] = (
-                name: name,
-                completed: completed,
-                order: order,
-                createdAt: localCreatedAt,
-                updatedAt: updatedAt,
+            await db
+                .into(db.groceriesTable)
+                .insert(
+                  GroceriesTableCompanion.insert(
+                    id: Value(id),
+                    listId: defaultShoppingListId,
+                    order: order,
+                    name: name,
+                    completed: completed,
+                    createdAt: localCreatedAt,
+                    updatedAt: updatedAt,
+                  ),
+                );
+            expected[id] = (
+              name: name,
+              completed: completed,
+              order: order,
+              createdAt: localCreatedAt,
+              updatedAt: updatedAt,
+            );
+          }
+
+          final incomingGroceries = <Grocery>[
+            for (final (id, fields) in incomingEntries)
+              Grocery(
+                id: GroceryId(id),
+                order: fields.$3,
+                name: fields.$1,
+                completed: fields.$2,
+                updatedAt: baseTime.add(Duration(seconds: fields.$4)),
+              ),
+          ];
+
+          final latestIncoming = <int, Grocery>{};
+          for (final remote in incomingGroceries) {
+            final prev = latestIncoming[remote.id];
+            if (prev == null || remote.updatedAt.isAfter(prev.updatedAt)) {
+              latestIncoming[remote.id] = remote;
+            }
+          }
+
+          for (final remote in latestIncoming.values) {
+            final local = expected[remote.id];
+            if (local == null) {
+              expected[remote.id] = (
+                name: remote.name,
+                completed: remote.completed,
+                order: remote.order,
+                createdAt: remote.updatedAt,
+                updatedAt: remote.updatedAt,
+              );
+            } else if (remote.updatedAt.isAfter(local.updatedAt)) {
+              expected[remote.id] = (
+                name: remote.name,
+                completed: remote.completed,
+                order: remote.order,
+                createdAt: local.createdAt,
+                updatedAt: remote.updatedAt,
               );
             }
+          }
 
-            final incomingGroceries = <Grocery>[
-              for (final (id, fields) in incomingEntries)
-                Grocery(
-                  id: GroceryId(id),
-                  order: fields.$3,
-                  name: fields.$1,
-                  completed: fields.$2,
-                  updatedAt: baseTime.add(Duration(seconds: fields.$4)),
-                ),
-            ];
+          await dataSource.mergeRemoteItems(incomingGroceries);
 
-            final latestIncoming = <int, Grocery>{};
-            for (final remote in incomingGroceries) {
-              final prev = latestIncoming[remote.id];
-              if (prev == null || remote.updatedAt.isAfter(prev.updatedAt)) {
-                latestIncoming[remote.id] = remote;
-              }
-            }
+          final rows = await (db.select(
+            db.groceriesTable,
+          )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
 
-            for (final remote in latestIncoming.values) {
-              final local = expected[remote.id];
-              if (local == null) {
-                expected[remote.id] = (
-                  name: remote.name,
-                  completed: remote.completed,
-                  order: remote.order,
-                  createdAt: remote.updatedAt,
-                  updatedAt: remote.updatedAt,
-                );
-              } else if (remote.updatedAt.isAfter(local.updatedAt)) {
-                expected[remote.id] = (
-                  name: remote.name,
-                  completed: remote.completed,
-                  order: remote.order,
-                  createdAt: local.createdAt,
-                  updatedAt: remote.updatedAt,
-                );
-              }
-            }
-
-            await dataSource.mergeRemoteItems(incomingGroceries);
-
-            final rows = await (db.select(
-              db.groceriesTable,
-            )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
-
-            final sortedIds = expected.keys.toList()..sort();
-            expect(rows.map((r) => r.id).toList(), equals(sortedIds));
-            for (final row in rows) {
-              final exp = expected[row.id]!;
-              expect(row.name, equals(exp.name));
-              expect(row.completed, equals(exp.completed));
-              expect(row.order, equals(exp.order));
-              expect(row.createdAt, equals(exp.createdAt));
-              expect(row.updatedAt, equals(exp.updatedAt));
-            }
-          },
-          iterations: 40,
-        );
+          final sortedIds = expected.keys.toList()..sort();
+          expect(rows.map((r) => r.id).toList(), equals(sortedIds));
+          for (final row in rows) {
+            final exp = expected[row.id]!;
+            expect(row.name, equals(exp.name));
+            expect(row.completed, equals(exp.completed));
+            expect(row.order, equals(exp.order));
+            expect(row.createdAt, equals(exp.createdAt));
+            expect(row.updatedAt, equals(exp.updatedAt));
+          }
+        }, iterations: 40);
       },
     );
 
-    test(
-      'maintains contiguous order and list state across CRUD and reorder '
-      'commands',
-      () async {
-        final addCommandStrategy = combine2(
-          stringStrategy(minLength: 1, maxLength: 30)
-              .where((s) => s.trim().isNotEmpty),
-          elementOf([false, true]),
-        ).map((pair) => _AddGroceryCommand(pair.$1, completed: pair.$2));
+    test('maintains contiguous order and list state across CRUD and reorder '
+        'commands', () async {
+      final addCommandStrategy = combine2(
+        stringStrategy(
+          minLength: 1,
+          maxLength: 30,
+        ).where((s) => s.trim().isNotEmpty),
+        elementOf([false, true]),
+      ).map((pair) => _AddGroceryCommand(pair.$1, completed: pair.$2));
 
-        await forAllCommands<_GroceryDatasourceSut, _GroceryModel>(
-          createSut: _GroceryDatasourceSut.new,
-          createModel: () => const [],
-          commands: [addCommandStrategy],
-          rules: [
-            (model) => model.isEmpty
-                ? null
-                : combine2(
-                    intStrategy(min: 0, max: model.length - 1),
-                    intStrategy(min: 0, max: model.length - 1),
-                  ).map(
-                    (pair) => _ReorderGroceryCommand(pair.$1, pair.$2),
-                  ),
-            (model) => model.isEmpty
-                ? null
-                : intStrategy(min: 0, max: model.length - 1)
-                    .map(_ToggleGroceryCommand.new),
-            (model) => model.isEmpty
-                ? null
-                : intStrategy(min: 0, max: model.length - 1)
-                    .map(_DeleteGroceryCommand.new),
-            (model) => model.isEmpty
-                ? null
-                : elementOf(const [_ClearGroceriesCommand()]),
-          ],
-          checkInvariant: (sut, model) async {
-            final groceries = await sut.dataSource
-                .watchGroceries(defaultShoppingListId)
-                .first;
+      await forAllCommands<_GroceryDatasourceSut, _GroceryModel>(
+        createSut: _GroceryDatasourceSut.new,
+        createModel: () => const [],
+        commands: [addCommandStrategy],
+        rules: [
+          (model) => model.isEmpty
+              ? null
+              : combine2(
+                  intStrategy(min: 0, max: model.length - 1),
+                  intStrategy(min: 0, max: model.length - 1),
+                ).map((pair) => _ReorderGroceryCommand(pair.$1, pair.$2)),
+          (model) => model.isEmpty
+              ? null
+              : intStrategy(
+                  min: 0,
+                  max: model.length - 1,
+                ).map(_ToggleGroceryCommand.new),
+          (model) => model.isEmpty
+              ? null
+              : intStrategy(
+                  min: 0,
+                  max: model.length - 1,
+                ).map(_DeleteGroceryCommand.new),
+          (model) => model.isEmpty
+              ? null
+              : elementOf(const [_ClearGroceriesCommand()]),
+        ],
+        checkInvariant: (sut, model) async {
+          final groceries = await sut.dataSource
+              .watchGroceries(defaultShoppingListId)
+              .first;
 
-            expect(
-              groceries.map((g) => g.order).toList(),
-              [for (var i = 0; i < model.length; i++) i],
-            );
-            expect(
-              groceries
-                  .map((g) => (name: g.name, completed: g.completed))
-                  .toList(),
-              equals(model),
-            );
-          },
-          tearDownSut: (sut) => sut.db.close(),
-          iterations: 30,
-          maxCommands: 15,
-          maxShrinkEvaluations: 150,
-          shrinkTimeout: const Duration(seconds: 5),
-        );
-      },
-    );
+          expect(groceries.map((g) => g.order).toList(), [
+            for (var i = 0; i < model.length; i++) i,
+          ]);
+          expect(
+            groceries
+                .map((g) => (name: g.name, completed: g.completed))
+                .toList(),
+            equals(model),
+          );
+        },
+        tearDownSut: (sut) => sut.db.close(),
+        iterations: 30,
+        maxCommands: 15,
+        maxShrinkEvaluations: 150,
+        shrinkTimeout: const Duration(seconds: 5),
+      );
+    });
   });
 }

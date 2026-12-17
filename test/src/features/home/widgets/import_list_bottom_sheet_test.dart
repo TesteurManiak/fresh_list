@@ -1,6 +1,6 @@
-import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/l10n/gen/app_localizations.dart';
@@ -275,9 +275,7 @@ void main() {
           await tester.pumpWidget(
             const TestableApp(
               child: Scaffold(
-                body: SingleChildScrollView(
-                  child: ImportListBottomSheet(),
-                ),
+                body: SingleChildScrollView(child: ImportListBottomSheet()),
               ),
             ),
           );

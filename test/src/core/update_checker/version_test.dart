@@ -1,57 +1,55 @@
-import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/update_checker/version.dart';
 
 void main() {
   final partStrategy = intStrategy(min: 0, max: 10000);
-  final versionStrategy = combine4(
-    partStrategy,
-    partStrategy,
-    partStrategy,
-    partStrategy,
-  ).map(
-    (parts) => Version(
-      major: parts.$1,
-      minor: parts.$2,
-      patch: parts.$3,
-      build: parts.$4,
-    ),
-  );
-
-  group('Version', () {
-    test('parse and toString round-trip with optional prefix, build, and space',
-        () async {
-      final inputStrategy = combine4(
-        versionStrategy,
-        elementOf(['', 'v', 'V']),
-        elementOf([false, true]),
-        elementOf(['', ' ', '  \t\n']),
+  final versionStrategy =
+      combine4(partStrategy, partStrategy, partStrategy, partStrategy).map(
+        (parts) => Version(
+          major: parts.$1,
+          minor: parts.$2,
+          patch: parts.$3,
+          build: parts.$4,
+        ),
       );
 
-      await forAll(inputStrategy, (input) {
-        final (version, prefix, includeBuild, space) = input;
-        final buildSuffix = includeBuild ? '+${version.build}' : '';
-        final formatted =
-            '$space$prefix${version.major}.${version.minor}.${version.patch}'
-            '$buildSuffix$space';
-
-        final parsed = Version.parse(formatted);
-        final expected = Version(
-          major: version.major,
-          minor: version.minor,
-          patch: version.patch,
-          build: includeBuild ? version.build : 0,
+  group('Version', () {
+    test(
+      'parse and toString round-trip with optional prefix, build, and space',
+      () async {
+        final inputStrategy = combine4(
+          versionStrategy,
+          elementOf(['', 'v', 'V']),
+          elementOf([false, true]),
+          elementOf(['', ' ', '  \t\n']),
         );
 
-        expect(parsed, equals(expected));
-        expect(
-          parsed.toString(),
-          '${expected.major}.${expected.minor}.${expected.patch}'
-          '+${expected.build}',
-        );
-        expect(Version.parse(parsed.toString()), equals(parsed));
-      });
-    });
+        await forAll(inputStrategy, (input) {
+          final (version, prefix, includeBuild, space) = input;
+          final buildSuffix = includeBuild ? '+${version.build}' : '';
+          final formatted =
+              '$space$prefix${version.major}.${version.minor}.${version.patch}'
+              '$buildSuffix$space';
+
+          final parsed = Version.parse(formatted);
+          final expected = Version(
+            major: version.major,
+            minor: version.minor,
+            patch: version.patch,
+            build: includeBuild ? version.build : 0,
+          );
+
+          expect(parsed, equals(expected));
+          expect(
+            parsed.toString(),
+            '${expected.major}.${expected.minor}.${expected.patch}'
+            '+${expected.build}',
+          );
+          expect(Version.parse(parsed.toString()), equals(parsed));
+        });
+      },
+    );
 
     test('satisfies total ordering and equality laws', () async {
       final tripleStrategy = combine3(

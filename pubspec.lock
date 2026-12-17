@@ -241,15 +241,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.8"
-  dart_prop_test_experiment:
-    dependency: "direct dev"
-    description:
-      path: "."
-      ref: f6223b905f721cc72ff64d2ff70a9c73eccd7db9
-      resolved-ref: f6223b905f721cc72ff64d2ff70a9c73eccd7db9
-      url: "https://github.com/TesteurManiak/dart_prop_test_experiment/"
-    source: git
-    version: "0.0.1"
   dart_style:
     dependency: transitive
     description:
@@ -474,6 +465,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.4.8"
+  flutter_prop_testing:
+    dependency: "direct dev"
+    description:
+      path: "."
+      ref: "323db7dde55e02534a44b00116e93edbcaac7e1c"
+      resolved-ref: "323db7dde55e02534a44b00116e93edbcaac7e1c"
+      url: "https://github.com/TesteurManiak/dart_prop_test_experiment/"
+    source: git
+    version: "1.0.0"
   flutter_riverpod:
     dependency: "direct main"
     description:

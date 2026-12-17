@@ -1,5 +1,5 @@
-import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/widgets/text_spans/highlight_text_span.dart';
 
@@ -28,48 +28,45 @@ void main() {
   }
 
   group('HighlightTextSpan', () {
-    test(
-      'losslessly partitions text and preserves match invariants',
-      () async {
-        final inputStrategy = combine2(
-          stringStrategy(maxLength: 120),
-          stringStrategy(maxLength: 25),
-        );
+    test('losslessly partitions text and preserves match invariants', () async {
+      final inputStrategy = combine2(
+        stringStrategy(maxLength: 120),
+        stringStrategy(maxLength: 25),
+      );
 
-        await forAll(inputStrategy, (pair) {
-          final (text, query) = pair;
-          final span = HighlightTextSpan(text: text, highlight: query);
-          final children = span.children!.cast<TextSpan>().toList();
+      await forAll(inputStrategy, (pair) {
+        final (text, query) = pair;
+        final span = HighlightTextSpan(text: text, highlight: query);
+        final children = span.children!.cast<TextSpan>().toList();
 
-          expect(children.map((c) => c.text!).join(), equals(text));
+        expect(children.map((c) => c.text!).join(), equals(text));
 
-          if (query.isEmpty) {
-            expect(extractChildren(span), [(text, null)]);
-            return;
-          }
+        if (query.isEmpty) {
+          expect(extractChildren(span), [(text, null)]);
+          return;
+        }
 
-          final pattern = RegExp(RegExp.escape(query), caseSensitive: false);
-          for (var i = 0; i < children.length; i++) {
-            final child = children[i];
-            final childText = child.text!;
-            expect(childText, isNotEmpty);
+        final pattern = RegExp(RegExp.escape(query), caseSensitive: false);
+        for (var i = 0; i < children.length; i++) {
+          final child = children[i];
+          final childText = child.text!;
+          expect(childText, isNotEmpty);
 
-            if (child.style == defaultStyle) {
-              expect(
-                pattern.matchAsPrefix(childText)?.end,
-                equals(childText.length),
-              );
-            } else {
-              expect(child.style, isNull);
-              expect(pattern.hasMatch(childText), isFalse);
-              if (i > 0) {
-                expect(children[i - 1].style, isNotNull);
-              }
+          if (child.style == defaultStyle) {
+            expect(
+              pattern.matchAsPrefix(childText)?.end,
+              equals(childText.length),
+            );
+          } else {
+            expect(child.style, isNull);
+            expect(pattern.hasMatch(childText), isFalse);
+            if (i > 0) {
+              expect(children[i - 1].style, isNotNull);
             }
           }
-        });
-      },
-    );
+        }
+      });
+    });
 
     test('discovers case-insensitive ASCII substrings in context', () async {
       final inputStrategy = combine3(

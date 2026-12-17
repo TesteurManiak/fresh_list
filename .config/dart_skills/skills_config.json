@@ -6,8 +6,8 @@
         "skills": [
           {
             "name": "marionette-flutter-drive-app",
-            "installedAt": "2026-12-17T10:52:27.201777Z",
-            "isInstalled": false,
+            "installedAt": "2026-12-17T14:52:50.479071Z",
+            "contentHash": "QihyIaK3YrxPpW+ifzIYSA==",
             "path": "skills/marionette-flutter-drive-app"
           },
           {
@@ -21,28 +21,6 @@
             "installedAt": "2026-12-17T10:52:27.201777Z",
             "isInstalled": false,
             "path": "skills/marionette-flutter-to-patrol"
-          }
-        ]
-      },
-      "package:dart_prop_test_experiment": {
-        "skills": [
-          {
-            "name": "dart-prop-test-experiment-property-testing",
-            "installedAt": "2026-12-17T10:52:27.203833Z",
-            "contentHash": "OSJRyGz7bqK8cN+7Nk5i3g==",
-            "path": "skills/dart-prop-test-experiment-property-testing"
-          },
-          {
-            "name": "dart-prop-test-experiment-stateful-testing",
-            "installedAt": "2026-12-17T10:52:27.205094Z",
-            "contentHash": "WDNuwwSawWQFFi79DKXNjw==",
-            "path": "skills/dart-prop-test-experiment-stateful-testing"
-          },
-          {
-            "name": "dart-prop-test-experiment-widget-testing",
-            "installedAt": "2026-12-17T10:52:27.206096Z",
-            "contentHash": "DjVHO5kfEmL7Wbs37Nb2Jg==",
-            "path": "skills/dart-prop-test-experiment-widget-testing"
           }
         ]
       },
@@ -66,8 +44,8 @@
           },
           {
             "name": "pigeon-native-interop-migration",
-            "installedAt": "2026-12-17T10:52:27.206096Z",
-            "isInstalled": false,
+            "installedAt": "2026-12-17T14:52:50.486511Z",
+            "contentHash": "aTB+Lc0Qbnz0GgyoGXMVlQ==",
             "path": "skills/pigeon-native-interop-migration"
           }
         ]
@@ -317,6 +295,28 @@
             "installedAt": "2026-12-17T10:52:27.206096Z",
             "isInstalled": false,
             "path": "skills/flutter-use-http-package"
+          }
+        ]
+      },
+      "package:flutter_prop_testing": {
+        "skills": [
+          {
+            "name": "flutter-prop-testing-property-testing",
+            "installedAt": "2026-12-17T14:52:50.481220Z",
+            "contentHash": "W23VX8fLPmOTiu3yNLSwjg==",
+            "path": "skills/flutter-prop-testing-property-testing"
+          },
+          {
+            "name": "flutter-prop-testing-stateful-testing",
+            "installedAt": "2026-12-17T14:52:50.483314Z",
+            "contentHash": "+xswOs6BsD5Af9I1z+Jrrw==",
+            "path": "skills/flutter-prop-testing-stateful-testing"
+          },
+          {
+            "name": "flutter-prop-testing-widget-testing",
+            "installedAt": "2026-12-17T14:52:50.485512Z",
+            "contentHash": "Rvpgz7x+pb55QhUASgbEyg==",
+            "path": "skills/flutter-prop-testing-widget-testing"
           }
         ]
       }

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/models/grocery.dart';
 import 'package:fresh_list/src/core/models/grocery_list.dart';
@@ -24,36 +24,40 @@ void main() {
   );
 
   group('SharedGroceryListCodec', () {
-    test('round-trips arbitrary valid Grocery lists and strips local metadata',
-        () async {
-      final nameStrategy = stringStrategy(
-        minLength: 1,
-        maxLength: SharedGroceryListCodec.maxNameLength,
-      ).where((s) => s.trim().isNotEmpty);
+    test(
+      'round-trips arbitrary valid Grocery lists and strips local metadata',
+      () async {
+        final nameStrategy = stringStrategy(
+          minLength: 1,
+          maxLength: SharedGroceryListCodec.maxNameLength,
+        ).where((s) => s.trim().isNotEmpty);
 
-      final groceryStrategy = combine4(
-        nameStrategy,
-        elementOf([false, true]),
-        intStrategy(min: 0, max: 10000),
-        intStrategy(min: 0, max: 500),
-      ).map(
-        (parts) => grocery(
-          parts.$1,
-          completed: parts.$2,
-          id: parts.$3,
-          order: parts.$4,
-          listId: parts.$3 % 10,
-        ),
-      );
+        final groceryStrategy =
+            combine4(
+              nameStrategy,
+              elementOf([false, true]),
+              intStrategy(min: 0, max: 10000),
+              intStrategy(min: 0, max: 500),
+            ).map(
+              (parts) => grocery(
+                parts.$1,
+                completed: parts.$2,
+                id: parts.$3,
+                order: parts.$4,
+                listId: parts.$3 % 10,
+              ),
+            );
 
-      await forAll(listStrategy(groceryStrategy, maxLength: 40), (items) {
-        final encoded = SharedGroceryListCodec.encode(items);
-        final decoded = SharedGroceryListCodec.decode(encoded);
-        expect(decoded, [
-          for (final g in items) (name: g.name.trim(), completed: g.completed),
-        ]);
-      });
-    });
+        await forAll(listStrategy(groceryStrategy, maxLength: 40), (items) {
+          final encoded = SharedGroceryListCodec.encode(items);
+          final decoded = SharedGroceryListCodec.decode(encoded);
+          expect(decoded, [
+            for (final g in items)
+              (name: g.name.trim(), completed: g.completed),
+          ]);
+        });
+      },
+    );
 
     test('rejects blank or whitespace-only item names', () async {
       final blankNameStrategy = stringStrategy(

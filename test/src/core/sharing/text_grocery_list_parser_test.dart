@@ -1,4 +1,4 @@
-import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/sharing/shared_grocery_list_codec.dart';
 import 'package:fresh_list/src/core/sharing/text_grocery_list_parser.dart';
@@ -64,16 +64,14 @@ void main() {
             charset:
                 StringStrategy.asciiLowercase + StringStrategy.asciiUppercase,
           ),
-          stringStrategy(maxLength: 60).map(
-            (s) => s.replaceAll(RegExp(r'[\r\n]'), ' ').trimRight(),
-          ),
+          stringStrategy(maxLength: 60)
+              .map((s) => s.replaceAll(RegExp(r'[\r\n]'), ' ').trimRight()),
         ).map((parts) => '${parts.$1}${parts.$2}');
 
         final prefixPairStrategy = oneOf([
           elementOf(uncheckedPrefixes)
               .map((p) => (prefix: p, completed: false)),
-          elementOf(checkedPrefixes)
-              .map((p) => (prefix: p, completed: true)),
+          elementOf(checkedPrefixes).map((p) => (prefix: p, completed: true)),
         ]);
 
         final lineStrategy = combine4(
