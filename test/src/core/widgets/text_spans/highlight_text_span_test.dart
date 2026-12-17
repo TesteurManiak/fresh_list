@@ -1,3 +1,4 @@
+import 'package:dart_prop_test_experiment/dart_prop_test_experiment.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/widgets/text_spans/highlight_text_span.dart';
@@ -12,89 +13,119 @@ void main() {
     ];
   }
 
-  test('renders plain text when highlight is null', () {
-    final span = HighlightTextSpan(text: 'Almond milk', highlight: null);
-    expect(span.text, 'Almond milk');
-    expect(span.children, isNull);
-  });
+  String flipAsciiCase(String input) {
+    final buffer = StringBuffer();
+    for (final codeUnit in input.codeUnits) {
+      if (codeUnit >= 0x41 && codeUnit <= 0x5A) {
+        buffer.writeCharCode(codeUnit + 32);
+      } else if (codeUnit >= 0x61 && codeUnit <= 0x7A) {
+        buffer.writeCharCode(codeUnit - 32);
+      } else {
+        buffer.writeCharCode(codeUnit);
+      }
+    }
+    return buffer.toString();
+  }
 
-  test('renders unhighlighted span when String highlight is empty', () {
-    final span = HighlightTextSpan(text: 'Almond milk', highlight: '');
-    expect(extractChildren(span), [('Almond milk', null)]);
-  });
+  group('HighlightTextSpan', () {
+    test(
+      'losslessly partitions text and preserves match invariants',
+      () async {
+        final inputStrategy = combine2(
+          stringStrategy(maxLength: 120),
+          stringStrategy(maxLength: 25),
+        );
 
-  test('highlights case-insensitive String matches', () {
-    final span = HighlightTextSpan(text: 'Milk and milk', highlight: 'MILK');
-    expect(extractChildren(span), [
-      ('Milk', defaultStyle),
-      (' and ', null),
-      ('milk', defaultStyle),
-    ]);
-  });
+        await forAll(inputStrategy, (pair) {
+          final (text, query) = pair;
+          final span = HighlightTextSpan(text: text, highlight: query);
+          final children = span.children!.cast<TextSpan>().toList();
 
-  test('escapes regex metacharacters in String highlight', () {
-    final span = HighlightTextSpan(
-      text: 'Whole Milk (2%) [organic] 1+1',
-      highlight: '(2%)',
+          expect(children.map((c) => c.text!).join(), equals(text));
+
+          if (query.isEmpty) {
+            expect(extractChildren(span), [(text, null)]);
+            return;
+          }
+
+          final pattern = RegExp(RegExp.escape(query), caseSensitive: false);
+          for (var i = 0; i < children.length; i++) {
+            final child = children[i];
+            final childText = child.text!;
+            expect(childText, isNotEmpty);
+
+            if (child.style == defaultStyle) {
+              expect(
+                pattern.matchAsPrefix(childText)?.end,
+                equals(childText.length),
+              );
+            } else {
+              expect(child.style, isNull);
+              expect(pattern.hasMatch(childText), isFalse);
+              if (i > 0) {
+                expect(children[i - 1].style, isNotNull);
+              }
+            }
+          }
+        });
+      },
     );
-    expect(extractChildren(span), [
-      ('Whole Milk ', null),
-      ('(2%)', defaultStyle),
-      (' [organic] 1+1', null),
-    ]);
 
-    final unbalanced = HighlightTextSpan(
-      text: 'Whole Milk (2%)',
-      highlight: '(',
-    );
-    expect(extractChildren(unbalanced), [
-      ('Whole Milk ', null),
-      ('(', defaultStyle),
-      ('2%)', null),
-    ]);
-  });
+    test('discovers case-insensitive ASCII substrings in context', () async {
+      final inputStrategy = combine3(
+        stringStrategy(maxLength: 30),
+        stringStrategy(minLength: 1, maxLength: 20),
+        stringStrategy(maxLength: 30),
+      );
 
-  test('handles Unicode characters whose lowercasing changes length', () {
-    final span = HighlightTextSpan(
-      text: 'İstanbul milk',
-      highlight: 'milk',
-    );
-    expect(extractChildren(span), [
-      ('İstanbul ', null),
-      ('milk', defaultStyle),
-    ]);
-  });
+      await forAll(inputStrategy, (triple) {
+        final (prefix, needle, suffix) = triple;
+        final text = '$prefix${flipAsciiCase(needle)}$suffix';
+        final span = HighlightTextSpan(text: text, highlight: needle);
+        final children = span.children!.cast<TextSpan>().toList();
 
-  test('ignores zero-length RegExp matches', () {
-    final emptyPattern = HighlightTextSpan(
-      text: 'Milk',
-      highlight: RegExp(''),
-    );
-    expect(extractChildren(emptyPattern), [('Milk', null)]);
+        expect(children.map((c) => c.text!).join(), equals(text));
+        expect(children.any((c) => c.style == defaultStyle), isTrue);
+      });
+    });
 
-    final optionalPattern = HighlightTextSpan(
-      text: 'baab',
-      highlight: RegExp('a*'),
-    );
-    expect(extractChildren(optionalPattern), [
-      ('b', null),
-      ('aa', defaultStyle),
-      ('b', null),
-    ]);
-  });
+    test('renders plain text when highlight is null', () {
+      final span = HighlightTextSpan(text: 'Almond milk', highlight: null);
+      expect(span.text, 'Almond milk');
+      expect(span.children, isNull);
+    });
 
-  test('supports custom highlightStyle and generic Pattern', () {
-    const customStyle = TextStyle(fontStyle: FontStyle.italic);
-    final span = HighlightTextSpan(
-      text: '2 apples and 3 pears',
-      highlight: RegExp(r'\d+'),
-      highlightStyle: customStyle,
-    );
-    expect(extractChildren(span), [
-      ('2', customStyle),
-      (' apples and ', null),
-      ('3', customStyle),
-      (' pears', null),
-    ]);
+    test('ignores zero-length RegExp matches', () {
+      final emptyPattern = HighlightTextSpan(
+        text: 'Milk',
+        highlight: RegExp(''),
+      );
+      expect(extractChildren(emptyPattern), [('Milk', null)]);
+
+      final optionalPattern = HighlightTextSpan(
+        text: 'baab',
+        highlight: RegExp('a*'),
+      );
+      expect(extractChildren(optionalPattern), [
+        ('b', null),
+        ('aa', defaultStyle),
+        ('b', null),
+      ]);
+    });
+
+    test('supports custom highlightStyle and generic Pattern', () {
+      const customStyle = TextStyle(fontStyle: FontStyle.italic);
+      final span = HighlightTextSpan(
+        text: '2 apples and 3 pears',
+        highlight: RegExp(r'\d+'),
+        highlightStyle: customStyle,
+      );
+      expect(extractChildren(span), [
+        ('2', customStyle),
+        (' apples and ', null),
+        ('3', customStyle),
+        (' pears', null),
+      ]);
+    });
   });
 }
