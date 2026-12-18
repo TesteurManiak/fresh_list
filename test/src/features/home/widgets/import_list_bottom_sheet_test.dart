@@ -1,14 +1,17 @@
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/l10n/gen/app_localizations.dart';
 import 'package:fresh_list/src/core/database/database.dart';
 import 'package:fresh_list/src/core/models/grocery.dart';
 import 'package:fresh_list/src/core/sharing/shared_text_receiver.dart';
+import 'package:fresh_list/src/core/sharing/text_grocery_list_parser.dart';
 import 'package:fresh_list/src/features/home/home_view.dart';
 import 'package:fresh_list/src/features/home/notifiers/active_list_id_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/grocery_list_notifier.dart';
+import 'package:fresh_list/src/features/home/widgets/import_list_bottom_sheet.dart';
 import 'package:fresh_list/src/features/home/widgets/shared_text_listener.dart';
 import 'package:fresh_list/src/features/settings/settings_view.dart';
 import 'package:fresh_list/src/router/router.dart';
@@ -259,6 +262,45 @@ void main() {
 
       final rows = await db.select(db.groceriesTable).get();
       expect(rows.map((g) => g.name), ['Pasta', 'Tomatoes']);
+    },
+  );
+
+  testWidgets(
+    'reactively updates parsed count and Import button across arbitrary text',
+    (tester) async {
+      await forAllWidgets(
+        tester,
+        stringStrategy(maxLength: 200),
+        (tester, rawText) async {
+          await tester.pumpWidget(
+            const TestableApp(
+              child: Scaffold(
+                body: SingleChildScrollView(child: ImportListBottomSheet()),
+              ),
+            ),
+          );
+
+          await tester.enterText(find.byType(TextField), rawText);
+          await tester.pump();
+
+          final expectedCount = TextGroceryListParser.parse(rawText).length;
+          final expectedLabel = switch (expectedCount) {
+            0 => 'No items detected',
+            1 => '1 item ready to import',
+            _ => '$expectedCount items ready to import',
+          };
+
+          expect(find.text(expectedLabel), findsOneWidget);
+
+          final importButton = tester.widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Import'),
+          );
+          expect(importButton.onPressed != null, equals(expectedCount > 0));
+        },
+        iterations: 30,
+        maxShrinkEvaluations: 100,
+        postCandidatePump: const WidgetPumpStrategy.singleFrame(),
+      );
     },
   );
 }

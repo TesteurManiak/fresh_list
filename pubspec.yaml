@@ -69,6 +69,10 @@ dev_dependencies:
   flutter_driver:
     sdk: flutter
   flutter_gen_runner: ^5.15.1
+  flutter_prop_testing:
+    git:
+      url: https://github.com/TesteurManiak/dart_prop_test_experiment/
+      ref: 323db7dde55e02534a44b00116e93edbcaac7e1c
   flutter_test:
     sdk: flutter
   freezed: ^4.0.3

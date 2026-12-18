@@ -9,6 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/github/license/TesteurManiak/fresh_list" alt="GitHub License">
   <a href="https://github.com/TesteurManiak/fresh_list/actions/workflows/release-apk.yml"><img src="https://github.com/TesteurManiak/fresh_list/actions/workflows/release-apk.yml/badge.svg" alt="Build & Release Signed APK"></a>
+  <img src="docs/coverage_badge.svg" alt="Coverage">
 </p>
 
 ## Screenshots
@@ -45,6 +46,13 @@ dart run vector_graphics_compiler \
 ```
 
 Then run `build_runner` to generate the appropriate accessors.
+
+## Generate coverage badge
+
+```sh
+flutter test --coverage
+./scripts/generate_coverage_badge.sh
+```
 
 ## Features
 

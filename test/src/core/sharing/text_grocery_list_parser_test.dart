@@ -1,91 +1,151 @@
+import 'package:flutter_prop_testing/flutter_prop_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fresh_list/src/core/sharing/shared_grocery_list_codec.dart';
 import 'package:fresh_list/src/core/sharing/text_grocery_list_parser.dart';
 
 void main() {
-  test('parses plain newline-separated items with LF and CRLF', () {
-    const input = 'Milk\nEggs\r\nBread\rButter';
-    expect(TextGroceryListParser.parse(input), [
-      (name: 'Milk', completed: false),
-      (name: 'Eggs', completed: false),
-      (name: 'Bread', completed: false),
-      (name: 'Butter', completed: false),
-    ]);
-  });
+  group('TextGroceryListParser', () {
+    test('satisfies universal invariants on arbitrary raw strings', () async {
+      await forAll(stringStrategy(maxLength: 500), (raw) {
+        final parsed = TextGroceryListParser.parse(raw);
 
-  test('parses FreshList clipboard export and common bullet prefixes', () {
-    const input = '''
-- Milk
-* Eggs
-• Bread
-– Cheese
-— Apples
-1. Bananas
-2) Tomatoes
-''';
-    expect(TextGroceryListParser.parse(input), [
-      (name: 'Milk', completed: false),
-      (name: 'Eggs', completed: false),
-      (name: 'Bread', completed: false),
-      (name: 'Cheese', completed: false),
-      (name: 'Apples', completed: false),
-      (name: 'Bananas', completed: false),
-      (name: 'Tomatoes', completed: false),
-    ]);
-  });
+        expect(
+          parsed.length,
+          lessThanOrEqualTo(SharedGroceryListCodec.maxItems),
+        );
 
-  test('preserves completion from Markdown and Unicode checkboxes', () {
-    const input = '''
-- [ ] Milk
-- [x] Eggs
-* [X] Bread
-[ ] Butter
-[x] Coffee
-☐ Tea
-☑ Sugar
-✓ Salt
-○ Pepper
-✅ Flour
-''';
-    expect(TextGroceryListParser.parse(input), [
-      (name: 'Milk', completed: false),
-      (name: 'Eggs', completed: true),
-      (name: 'Bread', completed: true),
-      (name: 'Butter', completed: false),
-      (name: 'Coffee', completed: true),
-      (name: 'Tea', completed: false),
-      (name: 'Sugar', completed: true),
-      (name: 'Salt', completed: true),
-      (name: 'Pepper', completed: false),
-      (name: 'Flour', completed: true),
-    ]);
-  });
+        final seenLower = <String>{};
+        for (final item in parsed) {
+          expect(item.name, isNotEmpty);
+          expect(item.name, equals(item.name.trim()));
+          expect(
+            item.name.length,
+            lessThanOrEqualTo(SharedGroceryListCodec.maxNameLength),
+          );
+          expect(seenLower.add(item.name.toLowerCase()), isTrue);
+        }
+      });
+    });
 
-  test('ignores blank lines, trims whitespace, and deduplicates', () {
-    const input = '''
+    test(
+      'parses prefixes, line breaks, and first-seen deduplication',
+      () async {
+        const checkedPrefixes = [
+          '- [x] ',
+          '* [X] ',
+          '[x] ',
+          '[✓] ',
+          '☑ ',
+          '✓ ',
+          '✔ ',
+          '✅ ',
+          '● ',
+        ];
+        const uncheckedPrefixes = [
+          '',
+          '- ',
+          '* ',
+          '• ',
+          '– ',
+          '— ',
+          '1. ',
+          '2) ',
+          '- [ ] ',
+          '[ ] ',
+          '☐ ',
+          '○ ',
+          '◯ ',
+        ];
 
-   -   Milk   
-  milk
-  [x] MILK
-  -   
-  Eggs
+        final nameStrategy = combine2(
+          stringStrategy(
+            minLength: 1,
+            maxLength: 1,
+            charset:
+                StringStrategy.asciiLowercase + StringStrategy.asciiUppercase,
+          ),
+          stringStrategy(maxLength: 60)
+              .map((s) => s.replaceAll(RegExp(r'[\r\n]'), ' ').trimRight()),
+        ).map((parts) => '${parts.$1}${parts.$2}');
 
-''';
-    expect(TextGroceryListParser.parse(input), [
-      (name: 'Milk', completed: false),
-      (name: 'Eggs', completed: false),
-    ]);
-  });
+        final prefixPairStrategy = oneOf([
+          elementOf(uncheckedPrefixes)
+              .map((p) => (prefix: p, completed: false)),
+          elementOf(checkedPrefixes).map((p) => (prefix: p, completed: true)),
+        ]);
 
-  test('caps item count and truncates overly long names', () {
-    final longName = 'a' * (SharedGroceryListCodec.maxNameLength + 25);
-    final manyLines = [
-      longName,
-      for (var i = 1; i <= SharedGroceryListCodec.maxItems + 10; i++) 'Item $i',
-    ].join('\n');
+        final lineStrategy = combine4(
+          nameStrategy,
+          prefixPairStrategy,
+          elementOf(['', '  ', '\t ']),
+          elementOf(['\n', '\r\n', '\r', '\n   \n']),
+        );
 
-    final parsed = TextGroceryListParser.parse(manyLines);
-    expect(parsed.length, SharedGroceryListCodec.maxItems);
-    expect(parsed.first.name.length, SharedGroceryListCodec.maxNameLength);
+        final entryStrategy = combine2(
+          lineStrategy,
+          elementOf(['none', 'none', 'upper', 'lower']),
+        );
+
+        await forAll(listStrategy(entryStrategy, maxLength: 15), (entries) {
+          final buffer = StringBuffer();
+          final expected = <SharedGrocery>[];
+          final seen = <String>{};
+
+          void emitLine({
+            required String name,
+            required String prefix,
+            required bool completed,
+            required String pad,
+            required String sep,
+          }) {
+            buffer.write('$pad$prefix$name$pad$sep');
+            if (seen.add(name.toLowerCase())) {
+              expected.add((name: name, completed: completed));
+            }
+          }
+
+          for (final (line, dupMode) in entries) {
+            final (name, prefixPair, pad, sep) = line;
+            emitLine(
+              name: name,
+              prefix: prefixPair.prefix,
+              completed: prefixPair.completed,
+              pad: pad,
+              sep: sep,
+            );
+
+            if (dupMode != 'none') {
+              final dupName = dupMode == 'upper'
+                  ? name.toUpperCase()
+                  : name.toLowerCase();
+              // Flip prefix/completion to ensure first-seen status wins.
+              final dupPrefix = prefixPair.completed ? '- ' : '- [x] ';
+              emitLine(
+                name: dupName,
+                prefix: dupPrefix,
+                completed: !prefixPair.completed,
+                pad: pad,
+                sep: sep,
+              );
+            }
+          }
+
+          expect(TextGroceryListParser.parse(buffer.toString()), expected);
+        });
+      },
+    );
+
+    test('caps item count and truncates overly long names', () {
+      final longName = 'a' * (SharedGroceryListCodec.maxNameLength + 25);
+      final manyLines = [
+        longName,
+        for (var i = 1; i <= SharedGroceryListCodec.maxItems + 10; i++)
+          'Item $i',
+      ].join('\n');
+
+      final parsed = TextGroceryListParser.parse(manyLines);
+      expect(parsed.length, SharedGroceryListCodec.maxItems);
+      expect(parsed.first.name.length, SharedGroceryListCodec.maxNameLength);
+    });
   });
 }
