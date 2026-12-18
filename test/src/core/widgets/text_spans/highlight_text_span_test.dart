@@ -92,6 +92,14 @@ void main() {
       expect(span.children, isNull);
     });
 
+    test('handles Unicode characters whose lowercasing changes length', () {
+      final span = HighlightTextSpan(text: 'İstanbul milk', highlight: 'milk');
+      expect(extractChildren(span), [
+        ('İstanbul ', null),
+        ('milk', defaultStyle),
+      ]);
+    });
+
     test('ignores zero-length RegExp matches', () {
       final emptyPattern = HighlightTextSpan(
         text: 'Milk',
