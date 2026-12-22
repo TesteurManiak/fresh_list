@@ -76,7 +76,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: ^4.0.3
-  go_router_builder: ^4.5.4
+  go_router_builder: ^4.5.5
   jnigen: ^1.1.1
   json_serializable: ^6.15.2
   meta: ^1.19.0
