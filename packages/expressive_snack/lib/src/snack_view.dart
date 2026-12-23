@@ -7,7 +7,6 @@ import 'package:expressive_snack/src/snack_overlay.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart'
     hide CornerRounding, MaterialShapeBorder, MaterialShapes, RoundedPolygon;
-import 'package:motor/motor.dart';
 
 /// One pill: entry and exit springs, its place in the card stack, drag and
 /// tap to dismiss, and the duplicate message shake.
@@ -42,6 +41,18 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
   // pill about 15px on the first swing.
   static const double _shakeVelocity = 600;
 
+  // Card-stack depth; springs toward [widget.depth] as pills enter or leave.
+  late final AnimationController _depth = AnimationController.unbounded(
+    vsync: this,
+    value: widget.depth.toDouble(),
+  );
+
+  // Entry and exit progress: 1 offscreen, 0 at rest.
+  late final AnimationController _entry = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+
   // Finger-driven vertical offset; springs back to 0 on a released drag
   // that didn't pass the dismiss threshold.
   late final AnimationController _drag = AnimationController.unbounded(
@@ -54,7 +65,6 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
     vsync: this,
   )..value = 0;
 
-  bool _visible = false;
   bool _removing = false;
   Timer? _timer;
 
@@ -64,15 +74,40 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _visible = true);
-    });
+    _entry.animateWith(
+      SpringSimulation(
+        Springs.expressiveFastSpatial,
+        1,
+        0,
+        0,
+        snapToEnd: true,
+      ),
+    );
     _timer = Timer(widget.snack.duration, dismiss);
+  }
+
+  @override
+  void didUpdateWidget(SnackView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.depth != oldWidget.depth) {
+      final double velocity = _depth.velocity;
+      _depth.animateWith(
+        SpringSimulation(
+          Springs.expressiveFastSpatial,
+          _depth.value,
+          widget.depth.toDouble(),
+          velocity,
+          snapToEnd: true,
+        ),
+      );
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _depth.dispose();
+    _entry.dispose();
     _drag.dispose();
     _shake.dispose();
     super.dispose();
@@ -83,12 +118,21 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
     _removing = true;
     _timer?.cancel();
     _drag.stop();
-    if (mounted) setState(() => _visible = false);
+    final double velocity = _entry.velocity;
+    unawaited(
+      _entry
+          .animateWith(
+            SpringSimulation(
+              Springs.standardFastSpatial,
+              _entry.value,
+              1,
+              velocity,
+              snapToEnd: true,
+            ),
+          )
+          .whenComplete(() => SnackOverlay.remove(widget.snack)),
+    );
     SnackOverlay.refresh();
-    // Leave the list once the exit spring has settled.
-    Timer(const Duration(milliseconds: 450), () {
-      SnackOverlay.remove(widget.snack);
-    });
   }
 
   /// The duplicate message cue: a sideways velocity impulse into a spring
@@ -151,52 +195,42 @@ class SnackViewState extends State<SnackView> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final Color shadow = Theme.of(context).colorScheme.shadow;
 
-    // The outer spring chases the dealt depth (moving back or forward in
-    // the stack). The inner spring drives entry and exit. Both use the
-    // pill's fast bounce.
-    return SingleMotionBuilder(
-      motion: const SpringMotion(Springs.expressiveFastSpatial),
-      value: widget.depth.toDouble(),
-      builder: (context, depth, child) => SingleMotionBuilder(
-        // Fast springs: the spec maps the fast speed class to small
-        // components, and this pill is one (sheets keep default).
-        motion: _visible
-            ? const SpringMotion(Springs.expressiveFastSpatial)
-            : const SpringMotion(Springs.standardFastSpatial),
-        value: _visible ? 0.0 : 1.0,
-        builder: (context, t, child) => AnimatedBuilder(
-          animation: Listenable.merge([_drag, _shake]),
-          builder: (context, child) => Transform.translate(
-            offset: Offset(
-              _shake.value,
-              t * _travel + _drag.value - depth * _peek,
-            ),
-            child: Transform.scale(
-              scale: (1 - depth * _shrink).clamp(0.0, 1.0),
-              alignment: Alignment.bottomCenter,
-              // The fade hides a leaving pill crossing the ones behind it.
-              // Clamped so it does not wiggle with the spring's overshoot.
-              child: Opacity(
-                opacity: _removing ? 1 - t.clamp(0.0, 1.0) : 1,
-                // The shade rides the depth spring: a pill darkens as it
-                // recedes and clears as it comes forward.
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: ShapeDecoration(
-                    shape: const StadiumBorder(),
-                    color: shadow.withValues(
-                      alpha: (depth * _shade).clamp(0.0, 0.5),
-                    ),
+    // [_depth] chases the dealt depth (moving back or forward in the stack).
+    // [_entry] drives entry and exit. Fast springs match the spec's mapping of
+    // the fast speed class to small components (sheets keep default).
+    return AnimatedBuilder(
+      animation: Listenable.merge([_depth, _entry, _drag, _shake]),
+      builder: (context, child) {
+        final double depth = _depth.value;
+        final double t = _entry.value;
+        return Transform.translate(
+          offset: Offset(
+            _shake.value,
+            t * _travel + _drag.value - depth * _peek,
+          ),
+          child: Transform.scale(
+            scale: (1 - depth * _shrink).clamp(0.0, 1.0),
+            alignment: Alignment.bottomCenter,
+            // The fade hides a leaving pill crossing the ones behind it.
+            // Clamped so it does not wiggle with the spring's overshoot.
+            child: Opacity(
+              opacity: _removing ? 1 - t.clamp(0.0, 1.0) : 1,
+              // The shade rides the depth spring: a pill darkens as it
+              // recedes and clears as it comes forward.
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: ShapeDecoration(
+                  shape: const StadiumBorder(),
+                  color: shadow.withValues(
+                    alpha: (depth * _shade).clamp(0.0, 0.5),
                   ),
-                  child: child,
                 ),
+                child: child,
               ),
             ),
           ),
-          child: child,
-        ),
-        child: child,
-      ),
+        );
+      },
       child: GestureDetector(
         onVerticalDragStart: _onDragStart,
         onVerticalDragUpdate: _onDragUpdate,

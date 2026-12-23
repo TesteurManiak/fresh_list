@@ -5,8 +5,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show clampDouble;
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 // The pull distance, after [_kDragMultiplier], at which a release triggers a
 // refresh.
@@ -27,9 +27,7 @@ const double _kIndicatorSize = 48;
 const Duration _kCrossfadeDuration = Duration(milliseconds: 200);
 
 // Critically damped: the indicator settles onto the threshold without bounce.
-final Motion _settleMotion = SpringMotion(
-  SpringDescription.withDampingRatio(mass: 1, stiffness: 1500),
-);
+const SpringDescription _kSettleSpring = Springs.expressiveDefaultEffects;
 
 /// A Material 3 Expressive take on the "swipe to refresh" idiom.
 ///
@@ -117,12 +115,9 @@ class ExpressiveRefreshIndicatorState extends State<ExpressiveRefreshIndicator>
   // How far the indicator is out: 0 hidden, 1 at the threshold, up to
   // [_kMaxOvershootFraction] when overscrolled. Set directly while dragging,
   // animated when snapping or hiding.
-  late final BoundedSingleMotionController _fraction =
-      BoundedSingleMotionController(
-        motion: _settleMotion,
-        vsync: this,
-        upperBound: _kMaxOvershootFraction,
-      );
+  late final AnimationController _fraction = AnimationController.unbounded(
+    vsync: this,
+  );
 
   RefreshIndicatorStatus? _status;
   late Future<void> _pendingRefreshFuture;
@@ -291,6 +286,22 @@ class ExpressiveRefreshIndicatorState extends State<ExpressiveRefreshIndicator>
     }
   }
 
+  TickerFuture _animateFractionTo(double target) {
+    if (!_fraction.isAnimating && _fraction.value == target) {
+      return TickerFuture.complete();
+    }
+    final double velocity = _fraction.velocity;
+    return _fraction.animateWith(
+      SpringSimulation(
+        _kSettleSpring,
+        _fraction.value,
+        target,
+        velocity,
+        snapToEnd: true,
+      ),
+    );
+  }
+
   // Stop showing the refresh indicator.
   Future<void> _dismiss(RefreshIndicatorStatus newMode) async {
     await Future<void>.value();
@@ -305,7 +316,7 @@ class ExpressiveRefreshIndicatorState extends State<ExpressiveRefreshIndicator>
       _status = newMode;
       widget.onStatusChange?.call(_status);
     });
-    await _fraction.animateTo(0);
+    await _animateFractionTo(0);
     if (mounted && _status == newMode) {
       _dragOffset = null;
       _isIndicatorAtTop = null;
@@ -326,7 +337,7 @@ class ExpressiveRefreshIndicatorState extends State<ExpressiveRefreshIndicator>
       _status = .refresh;
       widget.onStatusChange?.call(_status);
     });
-    unawaited(_fraction.animateTo(1));
+    unawaited(_animateFractionTo(1));
 
     unawaited(
       widget.onRefresh().whenComplete(() {

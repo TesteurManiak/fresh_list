@@ -1,5 +1,5 @@
+import 'package:fresh_list/src/core/widgets/spring_builder.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 class ExpressiveSearchField extends StatefulWidget {
   const new({
@@ -122,9 +122,6 @@ class _TrailingItems extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const spatialMotion = SpringMotion(Springs.expressiveFastSpatial);
-    const effectsMotion = SpringMotion(Springs.expressiveFastEffects);
-
     final cs = ColorScheme.of(context);
 
     final activeAction = switch ((showClearButton, trailingIcon)) {
@@ -157,8 +154,8 @@ class _TrailingItems extends StatelessWidget {
 
                   return _SpringActionTransition(
                     isEntering: isEntering,
-                    spatialMotion: spatialMotion,
-                    effectsMotion: effectsMotion,
+                    spatialSpring: Springs.expressiveFastSpatial,
+                    effectsSpring: Springs.expressiveFastEffects,
                     rotateOnEnter: child.key == clearButtonKey,
                     collapseWidth: trailingIcon == null,
                     child: child,
@@ -177,16 +174,16 @@ class _TrailingItems extends StatelessWidget {
 class _SpringActionTransition extends StatelessWidget {
   const new({
     required this.isEntering,
-    required this.spatialMotion,
-    required this.effectsMotion,
+    required this.spatialSpring,
+    required this.effectsSpring,
     required this.rotateOnEnter,
     required this.collapseWidth,
     required this.child,
   });
 
   final bool isEntering;
-  final Motion spatialMotion;
-  final Motion effectsMotion;
+  final SpringDescription spatialSpring;
+  final SpringDescription effectsSpring;
   final bool rotateOnEnter;
   final bool collapseWidth;
   final Widget child;
@@ -198,13 +195,13 @@ class _SpringActionTransition extends StatelessWidget {
 
     return IgnorePointer(
       ignoring: !isEntering,
-      child: SingleMotionBuilder(
-        motion: effectsMotion,
+      child: SpringBuilder(
+        spring: effectsSpring,
         value: target,
         builder: (_, opacity, child) =>
             Opacity(opacity: opacity.clamp(0.0, 1.0), child: child),
-        child: SingleMotionBuilder(
-          motion: spatialMotion,
+        child: SpringBuilder(
+          spring: spatialSpring,
           from: initial,
           value: target,
           builder: (context, spatial, child) {

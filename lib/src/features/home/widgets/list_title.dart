@@ -6,13 +6,13 @@ import 'package:fresh_list/src/core/constants/consts.dart';
 import 'package:fresh_list/src/core/extensions/build_context_extensions.dart';
 import 'package:fresh_list/src/core/mixins/hook.dart';
 import 'package:fresh_list/src/core/utils/haptics_helper.dart';
+import 'package:fresh_list/src/core/widgets/spring_builder.dart';
 import 'package:fresh_list/src/features/home/notifiers/shopping_list_notifier.dart';
 import 'package:fresh_list/src/features/home/notifiers/shopping_lists_notifier.dart';
 import 'package:fresh_list/src/features/home/widgets/create_list_bottom_sheet.dart';
 import 'package:fresh_list/src/features/home/widgets/list_switcher_sheet.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 class ListTitle extends ConsumerStatefulWidget {
   const new({super.key});
@@ -65,7 +65,6 @@ class _ListTitleState extends ConsumerState<ListTitle> with HookMixin {
     final textTheme = TextTheme.of(context);
     final cs = ColorScheme.of(context);
     final strings = context.strings;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     final textStyle = GoogleFonts.unbounded(
       textStyle: textTheme.titleLarge,
@@ -124,18 +123,9 @@ class _ListTitleState extends ConsumerState<ListTitle> with HookMixin {
                     ValueListenableBuilder(
                       valueListenable: isSheetOpenNotifier,
                       builder: (context, isOpen, child) {
-                        final target = isOpen ? 1.0 : 0.0;
-                        if (disableAnimations) {
-                          return Transform.rotate(
-                            angle: target * math.pi,
-                            child: child,
-                          );
-                        }
-                        return SingleMotionBuilder(
-                          motion: const SpringMotion(
-                            Springs.expressiveFastSpatial,
-                          ),
-                          value: target,
+                        return SpringBuilder(
+                          spring: Springs.expressiveFastSpatial,
+                          value: isOpen ? 1.0 : 0.0,
                           builder: (_, value, child) => Transform.rotate(
                             angle: value * math.pi,
                             child: child,
