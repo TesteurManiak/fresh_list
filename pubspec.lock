@@ -301,8 +301,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: bc0e54866ee49413041a764e7da9ca5a8f120a88
-      resolved-ref: bc0e54866ee49413041a764e7da9ca5a8f120a88
+      ref: "5e3640bed304a4c9ffe06c1768961c978777c398"
+      resolved-ref: "5e3640bed304a4c9ffe06c1768961c978777c398"
       url: "https://github.com/TesteurManiak/dynamic_color_ffi/"
     source: git
     version: "0.1.0"
@@ -789,8 +789,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "9be7363e35f1d4a71f3f11011d2a809cb472552b"
-      resolved-ref: "9be7363e35f1d4a71f3f11011d2a809cb472552b"
+      ref: "88c8259d857b5156a45dce5b4619a186f52aae36"
+      resolved-ref: "88c8259d857b5156a45dce5b4619a186f52aae36"
       url: "https://github.com/TesteurManiak/native_nearby_connections/"
     source: git
     version: "0.1.0"
